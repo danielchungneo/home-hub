@@ -32,6 +32,15 @@ export interface Activity {
   planPart?: 'cardio' | 'strength'
 }
 
+/** Token-free Strava link row for Settings (from `strava_links` view). */
+export interface StravaLink {
+  id: string
+  memberId: string | null
+  athleteId: string
+  athleteName: string
+  linkedAt: string
+}
+
 export interface Exercise {
   name: string
   sets: number

@@ -389,6 +389,10 @@ verify_jwt = false
 [functions.kroger-aisles]
 verify_jwt = true
 
+# Strava cannot send a Supabase JWT on push events.
+[functions.strava-webhook]
+verify_jwt = false
+
 # Port to attach the Chrome inspector for debugging edge functions.
 inspector_port = 8083
 # The Deno major version to use.

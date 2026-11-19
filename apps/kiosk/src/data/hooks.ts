@@ -11,7 +11,7 @@ import {
   normalizeIngredientName,
   normalizeRecipeTags,
   parseGroceryQty,
-  type Activity, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachPlan, type Database, type Feel, type GroceryQty, type HouseholdSettings, type Ingredient, type Json, type JukeboxFavorite, type ListItem, type MediaKind, type Member, type MemberColor, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type SwapReason,
+  type Activity, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachPlan, type Database, type Feel, type GroceryQty, type HouseholdSettings, type Ingredient, type Json, type JukeboxFavorite, type ListItem, type MediaKind, type Member, type MemberColor, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type StravaLink, type SwapReason,
 } from '@hub/shared'
 import { ensureSession, supabase } from '../lib/supabase'
 import { fetchOpenMeteo, type GeoPlace, type Weather } from '../lib/weather'
@@ -28,6 +28,7 @@ import {
   toCalendarSource,
   toCoachPlan,
   toFavorite,
+  toStravaLink,
   toJukeboxState,
   toLedgerEntry,
   toList,
@@ -1807,6 +1808,17 @@ const athleteProfilesQuery = () =>
       (await run(() => supabase.from('athlete_profiles').select('*'))).map(toAthleteProfile),
   })
 
+const stravaLinksQuery = () =>
+  queryOptions({
+    queryKey: ['stravaLinks'],
+    queryFn: async () => {
+      const rows = await run(() => supabase.from('strava_links').select('*'))
+      return rows
+        .map(toStravaLink)
+        .filter((l): l is StravaLink => Boolean(l))
+    },
+  })
+
 const coachPlansQuery = (date: string) =>
   queryOptions({
     queryKey: ['coachPlans', date],
@@ -1831,6 +1843,10 @@ const activitiesQuery = (since: string) =>
 
 export function useAthleteProfiles() {
   return useQuery(athleteProfilesQuery())
+}
+
+export function useStravaLinks() {
+  return useQuery(stravaLinksQuery())
 }
 
 export function useCoachPlans(date = localDate()) {

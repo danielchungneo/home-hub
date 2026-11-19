@@ -23,7 +23,10 @@
     "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --remote > packages/shared/src/database.types.ts",
     "google:calendar-login": "pnpm --filter @hub/google-calendar run login",
-    "google:calendar-sync": "pnpm --filter @hub/google-calendar run sync"
+    "google:calendar-sync": "pnpm --filter @hub/google-calendar run sync",
+    "strava:login": "pnpm --filter @hub/strava run login",
+    "strava:webhook-subscribe": "pnpm --filter @hub/strava run webhook-subscribe",
+    "strava:backfill": "pnpm --filter @hub/strava run backfill"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

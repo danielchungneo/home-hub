@@ -110,9 +110,23 @@ If an opted-in person has no plan for today (function failed, just opted in), sh
 
 The balance in the Star Shop stays the sum of `points_ledger`, so workout stars show up there automatically.
 
+## Strava
+
+Webhook → `strava-webhook` edge function → `import_strava_activity` upserts `activities` with `source: 'strava'`, `external_id` = activity id. If the activity is cardio on household-today and today’s cardio `plan_part` is still open, the RPC sets `plan_part: 'cardio'` and awards **15★**.
+
+Ops (CLI, same pattern as Google Calendar):
+
+1. Create a Strava API app; fill `packages/strava/.env` (see that package’s README).
+2. `supabase secrets set STRAVA_CLIENT_ID=… STRAVA_CLIENT_SECRET=… STRAVA_VERIFY_TOKEN=…`
+3. `supabase functions deploy strava-webhook --no-verify-jwt`
+4. `pnpm strava:login -- --member daniel`
+5. `pnpm strava:webhook-subscribe`
+
+Settings → Workout coach shows linked athletes via the `strava_links` view (no tokens). Linking stays on the CLI.
+
 ## Later
 
-- **Strava**: webhook → edge function → upsert into `activities` with `source: 'strava'`, `external_id` = activity id. Match to `plan_part` if it's a run/ride on a day with an undone cardio plan.
+- **Home-hub mobile workouts**: strength/calisthenics + verification in `apps/mobile` writing into `coach_plans` / `activities` (see [MOBILE_WORKOUT.md](./MOBILE_WORKOUT.md)).
 - **Apple Health**: the Expo phone app reads workouts with HealthKit and upserts the same way (`source: 'apple_health'`).
 - **Weather and busy days**: pass the kiosk's weather cache and today's calendar events into the context (`weather`, `busy` fields already exist) so rainy days lean indoors and packed days get shorter plans.
 - **Kids**: no coaching for under-18s; give them the Quick log only.

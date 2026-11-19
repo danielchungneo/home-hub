@@ -4,14 +4,16 @@ import {
   isMemberColorPreset,
   normalizePersonColor,
   normalizeRecipeTags,
-  type Activity, type ActivityKind, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachDirection, type CoachPlan, type Course, type Database, type Feel, type FoodPhoto, type Ingredient, type JukeboxFavorite, type JukeboxState, type Json, type LedgerEntry, type ListItem, type Member, type MemberColor, type NowPlaying, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type Speaker,
+  type Activity, type ActivityKind, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachDirection, type CoachPlan, type Course, type Database, type Feel, type FoodPhoto, type Ingredient, type JukeboxFavorite, type JukeboxState, type Json, type LedgerEntry, type ListItem, type Member, type MemberColor, type NowPlaying, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type Speaker, type StravaLink,
 } from '@hub/shared'
 import type { IconName } from '../components/Icon'
 import { weekday } from '../lib/format'
 import type { Bounty, Recipe as KioskRecipe, Reward, ShoppingList, Task, TaskTemplate } from '../lib/types'
 
 type Tables = Database['public']['Tables']
+type Views = Database['public']['Views']
 type Row<T extends keyof Tables> = Tables[T]['Row']
+type ViewRow<T extends keyof Views> = Views[T]['Row']
 
 /** Tasks with no member belong to the shared Home column. */
 export const HOME_ID = 'home'
@@ -481,6 +483,17 @@ export const toActivity = (r: Row<'activities'>): Activity => ({
   feel: (r.feel as Feel | null) ?? undefined,
   planPart: (r.plan_part as Activity['planPart'] | null) ?? undefined,
 })
+
+export const toStravaLink = (r: ViewRow<'strava_links'>): StravaLink | null => {
+  if (!r.id || !r.athlete_id) return null
+  return {
+    id: r.id,
+    memberId: r.member_id,
+    athleteId: r.athlete_id,
+    athleteName: r.athlete_name ?? r.athlete_id,
+    linkedAt: r.linked_at ?? new Date(0).toISOString(),
+  }
+}
 
 export const toCoachPlan = (memberId: string, date: string, plan: Json, direction?: string | null): CoachPlan => {
   const p = (plan && typeof plan === 'object' && !Array.isArray(plan) ? plan : {}) as Record<string, unknown>

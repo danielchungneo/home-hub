@@ -12,6 +12,7 @@ import {
   useAssignCalendarSource,
   useAthleteProfiles,
   useCalendarSources,
+  useStravaLinks,
   useCreateMember,
   useDeleteMember,
   useHouseholdSettings,
@@ -931,6 +932,7 @@ function blankAthlete(memberId: string): AthleteProfile {
 function WorkoutCoachSettings({ members }: { members: Member[] }) {
   const { requirePin } = useNav()
   const profilesQ = useAthleteProfiles()
+  const stravaQ = useStravaLinks()
   const upsert = useUpsertAthleteProfile()
   useLive('athlete_profiles', 'athleteProfiles')
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -941,7 +943,9 @@ function WorkoutCoachSettings({ members }: { members: Member[] }) {
 
   const adults = members.filter((m) => m.active && m.role === 'parent')
   const profiles = profilesQ.data ?? []
+  const stravaLinks = stravaQ.data ?? []
   const profileFor = (id: string) => profiles.find((p) => p.memberId === id) ?? blankAthlete(id)
+  const stravaFor = (id: string) => stravaLinks.find((l) => l.memberId === id)
   const editing = editingId ? adults.find((m) => m.id === editingId) : undefined
   const draft = editingId ? profileFor(editingId) : null
 
@@ -996,11 +1000,12 @@ function WorkoutCoachSettings({ members }: { members: Member[] }) {
   return (
     <>
       <p className={s.confirmDetail}>
-        Each adult can opt in. The coach plans their day from the last month; stars only come from finishing a plan part.
+        Each adult can opt in. The coach plans their day from recent activity; Strava can auto-complete cardio. Link on a PC with <code>pnpm strava:login</code>.
       </p>
       <div className={s.members}>
         {adults.map((m) => {
           const p = profileFor(m.id)
+          const strava = stravaFor(m.id)
           return (
             <div key={m.id} {...memberColorProps(m.color)} className={s.member}>
               <div className={s.memberHead}>
@@ -1020,6 +1025,12 @@ function WorkoutCoachSettings({ members }: { members: Member[] }) {
                   label={`${m.name} workout coach`}
                   onChange={(v) => void save({ ...p, coachEnabled: v }, { pin: true })}
                 />
+              </div>
+              <div className={s.pointsRow}>
+                <span>Strava</span>
+                <span className={s.memberName}>
+                  <span>{strava ? strava.athleteName : 'Not linked'}</span>
+                </span>
               </div>
             </div>
           )
@@ -1162,7 +1173,7 @@ export default function Settings() {
 
   const sections: { id: SectionId; label: string; sub: string; icon: IconName; color: ThemeColorToken }[] = [
     { id: 'family', label: 'Family', sub: 'Add, hide, remove members', icon: 'sofa', color: 'moss' },
-    { id: 'workout', label: 'Workout coach', sub: 'Opt in, days, gear, limits', icon: 'dumbbell', color: 'honey' },
+    { id: 'workout', label: 'Workout coach', sub: 'Opt in, Strava, gear, limits', icon: 'dumbbell', color: 'honey' },
     { id: 'calendars', label: 'Calendars', sub: calendarCount ? `${calendarCount} Google calendar${calendarCount === 1 ? '' : 's'}` : 'Link Google accounts', icon: 'calendar', color: 'fjord' },
     { id: 'music', label: 'Music & speakers', sub: speakerCount ? `Spotify · ${speakerCount} speakers` : 'Spotify · speakers', icon: 'music', color: 'clay' },
     {

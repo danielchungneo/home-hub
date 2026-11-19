@@ -7,7 +7,7 @@ import { Label, PersonPill, PersonRail } from '../../components/primitives'
 import { useMembers } from '../../data/hooks'
 import { memberColorProps } from '../../lib/colors'
 import { useClock } from '../../hooks/useClock'
-import { monthDay, weekday } from '../../lib/format'
+import { longDate, monthDay, weekday } from '../../lib/format'
 import type { Activity, ActivityKind, CoachDirection, CoachPlan, Feel, Member, SwapReason } from '../../types'
 import { CARDIO_ICON, FEELS, Star } from './parts'
 import { Session } from './Session'
@@ -226,8 +226,8 @@ function StrengthCard({ plan, done, onStart, onDone, onRate }: { plan: CoachPlan
       </div>
       <ol className={s.moves}>
         {st.exercises.map((e, i) => (
-          <li key={e.name} className={s.move} style={{ ['--n' as string]: i }}>
-            <span className={s.moveNum}>{i + 1}</span>
+          <li key={`${e.name}-${i}`} className={s.move} style={{ ['--n' as string]: i }}>
+            <span className={s.moveNum} aria-hidden="true">{i + 1}</span>
             <span className={s.moveName}>{e.name}</span>
             <span className={s.moveDose}>{e.sets} × {e.reps ?? `${e.seconds}s`}</span>
           </li>
@@ -263,48 +263,177 @@ function Stat({ value, unit }: { value: string; unit: string }) {
 
 const kindGroup = (k: ActivityKind) => (k === 'strength' ? 'strength' : k === 'mobility' ? 'mobility' : 'cardio')
 
+const KIND_ICON: Record<ActivityKind, IconName> = {
+  run: CARDIO_ICON.run,
+  walk: CARDIO_ICON.walk,
+  bike: CARDIO_ICON.bike,
+  swim: CARDIO_ICON.swim,
+  strength: 'dumbbell',
+  mobility: 'leaf',
+}
+
+const KIND_LABEL: Record<ActivityKind, string> = {
+  run: 'Run', walk: 'Walk', bike: 'Bike', swim: 'Swim', strength: 'Strength', mobility: 'Mobility',
+}
+
+function parseLocalDate(key: string) {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y!, (m ?? 1) - 1, d ?? 1)
+}
+
+function activityIcon(kind: ActivityKind): IconName {
+  return KIND_ICON[kind] ?? 'shoe'
+}
+
+const CELL_KIND_PRIORITY: ActivityKind[] = ['run', 'strength', 'walk', 'bike', 'swim', 'mobility']
+
+type HeatKind = ActivityKind | 'both' | 'none'
+
+function heatKind(acts: Activity[]): HeatKind {
+  if (!acts.length) return 'none'
+  const kinds = [...new Set(acts.map((a) => a.kind))]
+  if (kinds.length === 1) return kinds[0]!
+  return 'both'
+}
+
+function heatIcon(acts: Activity[]): IconName | null {
+  if (!acts.length) return null
+  const kinds = [...new Set(acts.map((a) => a.kind))]
+  if (kinds.length > 1 && kinds.some((k) => kindGroup(k) === 'cardio') && kinds.some((k) => k === 'strength')) {
+    return 'sparkle'
+  }
+  const best = CELL_KIND_PRIORITY.find((k) => kinds.includes(k)) ?? kinds[0]!
+  return KIND_ICON[best]
+}
+
 function MonthCard({ member, activities }: { member: Member; activities: Activity[] }) {
+  const [selected, setSelected] = useState<string | null>(null)
   const mine = activities.filter((a) => a.memberId === member.id)
   const days = Array.from({ length: 35 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (34 - i))
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    const groups = new Set(mine.filter((a) => a.date === key).map((a) => kindGroup(a.kind)))
-    const kind = groups.size > 1 ? 'both' : groups.size ? [...groups][0] : 'none'
-    return { key, kind, today: i === 34, day: d.getDay() }
+    const dayActs = mine.filter((a) => a.date === key)
+    const kind = heatKind(dayActs)
+    return {
+      key,
+      kind,
+      icon: heatIcon(dayActs),
+      today: i === 34,
+      day: d.getDay(),
+      count: dayActs.length,
+    }
   })
   const pad = days[0]!.day
   const month = mine.filter((a) => days.slice(5).some((d) => d.key === a.date))
   const miles = month.reduce((n, a) => n + (a.distanceMi ?? 0), 0)
+  const todayDone = days[days.length - 1]!.kind !== 'none'
+  // Today still counts if empty — streak breaks only after a missed full day.
   let streak = 0
-  for (let i = days.length - 1; i >= 0 && days[i]!.kind !== 'none'; i--) streak++
+  const streakEnd = todayDone ? days.length - 1 : days.length - 2
+  for (let i = streakEnd; i >= 0 && days[i]!.kind !== 'none'; i--) streak++
+  const selectedActs = selected ? mine.filter((a) => a.date === selected) : []
+  const streakHint = todayDone
+    ? 'Nice — come back tomorrow.'
+    : streak > 0
+      ? 'Move today to keep it going.'
+      : 'Log something today to start a streak.'
 
   return (
     <section key={member.id} className={s.month} aria-label="Last 30 days">
       <div className={s.monthHead}>
         <span className={s.monthTitle}>Last 30 days</span>
-        {streak > 1 && <span className={s.streak}><Icon name="sun" size={20} stroke={2.6} />{streak}-day streak</span>}
+      </div>
+      <div className={s.streakBand} data-hot={streak > 0 ? '' : undefined} data-live={todayDone ? '' : undefined}>
+        <span className={s.streakMark} aria-hidden="true">
+          <Icon name="sparkle" size={28} stroke={2.2} />
+        </span>
+        <span className={s.streakValue}>{streak}</span>
+        <span className={s.streakCopy}>
+          <strong>day streak</strong>
+          <span>{streakHint}</span>
+        </span>
       </div>
       <div className={s.weekdays} aria-hidden="true">{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <span key={i}>{d}</span>)}</div>
       <div className={s.heat}>
         {Array.from({ length: pad }, (_, i) => <span key={`p${i}`} />)}
         {days.map((d, i) => (
-          <span
+          <button
             key={d.key}
-            title={d.key}
+            type="button"
             data-kind={d.kind}
+            aria-label={
+              d.count
+                ? `${longDate(parseLocalDate(d.key))}, ${d.count} workout${d.count === 1 ? '' : 's'}`
+                : `${longDate(parseLocalDate(d.key))}, rest day`
+            }
+            aria-pressed={selected === d.key}
             className={`${d.today ? `${s.cell} ${s.cellToday}` : s.cell}${i < 14 ? ` ${s.cellIn}` : ''}`}
             style={i < 14 ? { ['--n' as string]: i } : undefined}
-          />
+            onClick={() => setSelected(d.key)}
+          >
+            {d.icon && (
+              <span className={s.cellGlyph} aria-hidden="true">
+                <Icon name={d.icon} size={22} stroke={2.6} />
+              </span>
+            )}
+          </button>
         ))}
       </div>
       <div className={s.legend}>
-        <span><i data-kind="cardio" />Cardio</span><span><i data-kind="strength" />Strength</span><span><i data-kind="both" />Both</span><span><i data-kind="mobility" />Mobility</span>
+        <span><i data-kind="run" /><Icon name="shoe" size={14} stroke={2.6} />Run</span>
+        <span><i data-kind="walk" /><Icon name="stroller" size={14} stroke={2.6} />Walk</span>
+        <span><i data-kind="strength" /><Icon name="dumbbell" size={14} stroke={2.6} />Strength</span>
+        <span><i data-kind="both" /><Icon name="sparkle" size={14} stroke={2.6} />Both</span>
       </div>
       <div className={s.totals}>
         <Stat value={String(month.length)} unit="workouts" />
         <Stat value={miles.toFixed(1)} unit="miles" />
         <Stat value={String(month.filter((a) => a.kind === 'strength').length)} unit="strength" />
       </div>
+
+      {selected && (
+        <div className={`${s.dayScrim} anim-confirm-scrim`} onClick={() => setSelected(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="day-detail-title"
+            className={`${s.dayDialog} anim-confirm-rise`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={s.dayHead}>
+              <Label>That day</Label>
+              <h2 id="day-detail-title" className={s.dayTitle}>{longDate(parseLocalDate(selected))}</h2>
+            </div>
+            {selectedActs.length === 0 ? (
+              <p className={s.dayEmpty}>Nothing logged — a rest day.</p>
+            ) : (
+              <ul className={s.dayList}>
+                {selectedActs.map((a) => {
+                  const feel = a.feel ? FEELS.find((f) => f.id === a.feel)?.label : undefined
+                  const bits = [
+                    `${a.minutes} min`,
+                    a.distanceMi != null ? `${a.distanceMi} mi` : null,
+                    feel,
+                    a.source === 'strava' ? 'Strava' : a.planPart ? 'Plan' : null,
+                  ].filter(Boolean)
+                  return (
+                    <li key={a.id} className={s.dayRow} data-kind={kindGroup(a.kind)}>
+                      <span className={s.dayIcon} aria-hidden="true">
+                        <Icon name={activityIcon(a.kind)} size={28} stroke={2.4} />
+                      </span>
+                      <span className={s.dayBody}>
+                        <strong>{a.title || KIND_LABEL[a.kind]}</strong>
+                        <span>{bits.join(' · ')}</span>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            <Button variant="secondary" size="lg" block onClick={() => setSelected(null)}>Close</Button>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

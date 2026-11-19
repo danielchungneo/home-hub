@@ -1,0 +1,5 @@
+pi/**/*.sh text eol=lf
+pi/**/*.py text eol=lf
+pi/**/*.sudoers text eol=lf
+pi/**/*.service text eol=lf
+pi/caddy/Caddyfile text eol=lf

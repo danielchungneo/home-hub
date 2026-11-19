@@ -1743,10 +1743,67 @@ export type Database = {
           },
         ]
       }
+      strava_links: {
+        Row: {
+          athlete_id: string | null
+          athlete_name: string | null
+          household_id: string | null
+          id: string | null
+          linked_at: string | null
+          member_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integrations_v2_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "members_household_id_fkey"
+            columns: ["member_id"]
+            isOneToOne: false
+            referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       complete_plan_part: {
         Args: { p_feel?: string; p_member: string; p_part: string }
+        Returns: {
+          created_at: string
+          date: string
+          distance_mi: number | null
+          external_id: string | null
+          feel: string | null
+          id: string
+          kind: string
+          member_id: string
+          minutes: number
+          plan_part: string | null
+          source: string
+          title: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      import_strava_activity: {
+        Args: {
+          p_date?: string
+          p_distance_mi?: number
+          p_external_id: string
+          p_kind: string
+          p_member: string
+          p_minutes: number
+          p_title: string
+        }
         Returns: {
           created_at: string
           date: string
