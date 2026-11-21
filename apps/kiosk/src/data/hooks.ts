@@ -402,7 +402,7 @@ const householdQuery = () =>
       await ensureSession()
       const { data, error } = await supabase
         .from('households')
-        .select('id, name, import_token, location_lat, location_lon, timezone')
+        .select('id, name, invite_code, import_token, location_lat, location_lon, timezone')
         .limit(1)
         .maybeSingle()
       if (error) throw new Error(error.message)

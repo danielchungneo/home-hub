@@ -430,6 +430,7 @@ export type Database = {
           created_at: string
           id: string
           import_token: string
+          invite_code: string
           location_lat: number | null
           location_lon: number | null
           name: string
@@ -440,6 +441,7 @@ export type Database = {
           created_at?: string
           id?: string
           import_token?: string
+          invite_code?: string
           location_lat?: number | null
           location_lon?: number | null
           name: string
@@ -450,6 +452,7 @@ export type Database = {
           created_at?: string
           id?: string
           import_token?: string
+          invite_code?: string
           location_lat?: number | null
           location_lon?: number | null
           name?: string
@@ -1771,6 +1774,7 @@ export type Database = {
       }
     }
     Functions: {
+      claim_member: { Args: { p_member: string; p_pin?: string }; Returns: undefined }
       complete_plan_part: {
         Args: { p_feel?: string; p_member: string; p_part: string }
         Returns: {
@@ -1790,6 +1794,33 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      join_household: { Args: { p_code: string }; Returns: string }
+      upsert_coach_plan_part: {
+        Args: {
+          p_date: string
+          p_fragment: Json
+          p_member: string
+          p_model?: string
+          p_part: string
+        }
+        Returns: {
+          created_at: string | null
+          date: string
+          direction: string | null
+          member_id: string
+          model: string | null
+          plan: Json
+          signals: Json | null
+          swap_reason: string | null
+          updated_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "coach_plans"
           isOneToOne: true
           isSetofReturn: false
         }

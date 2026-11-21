@@ -57,21 +57,60 @@ Deno.serve(async (req) => {
     if (body.memberId) return json({ plan: await planFor(body.memberId) })
 
     // Everyone who has opted in. One person failing never blocks the others.
+    // Skip only when both real cardio and strength are already present.
+    // If mobile owns strength, still fill cardio (+ meta).
     const { data: people } = await db.from('athlete_profiles').select('member_id').eq('coach_enabled', true)
     const today = await localDate()
-    const { data: existing } = await db.from('coach_plans').select('member_id').eq('date', today)
-    const todo = (people ?? []).filter((p) => !(existing ?? []).some((e) => e.member_id === p.member_id)) // safe to re-run
-    const results = await Promise.allSettled(todo.map((p) => planFor(p.member_id)))
+    const { data: existing } = await db.from('coach_plans').select('member_id, model, plan').eq('date', today)
+    const byMember = new Map((existing ?? []).map((e) => [e.member_id, e]))
+    const todo = (people ?? []).map((p) => {
+      const row = byMember.get(p.member_id)
+      if (!row) return { memberId: p.member_id, mode: 'full' as const }
+      if (hasMobileStrength(row.model, row.plan) && !hasRealCardio(row.plan)) {
+        return { memberId: p.member_id, mode: 'cardio' as const }
+      }
+      if (hasRealCardio(row.plan) && hasRealStrength(row.plan)) return null
+      if (!hasRealCardio(row.plan) || !hasRealStrength(row.plan)) {
+        return { memberId: p.member_id, mode: hasMobileStrength(row.model, row.plan) ? 'cardio' as const : 'full' as const }
+      }
+      return null
+    }).filter((t): t is { memberId: string; mode: 'full' | 'cardio' } => Boolean(t))
+    const results = await Promise.allSettled(
+      todo.map((t) => (t.mode === 'cardio' ? planCardioOnly(t.memberId) : planFor(t.memberId))),
+    )
     return json({
-      results: results.map((r, i) => ({ memberId: todo[i].member_id, ok: r.status === 'fulfilled', error: r.status === 'rejected' ? String(r.reason) : undefined })),
+      results: results.map((r, i) => ({ memberId: todo[i].memberId, ok: r.status === 'fulfilled', error: r.status === 'rejected' ? String(r.reason) : undefined })),
     })
   } catch (e) {
     return json({ error: String(e) }, 500)
   }
 })
 
+function hasMobileStrength(model: string | null | undefined, plan: Record<string, unknown> | null | undefined) {
+  const tagged = typeof model === 'string' && model.includes('mobile')
+  return tagged && hasRealStrength(plan)
+}
+
+function hasRealStrength(plan: Record<string, unknown> | null | undefined) {
+  const strength = (plan?.strength ?? {}) as Record<string, unknown>
+  const exercises = Array.isArray(strength.exercises) ? strength.exercises : []
+  const title = String(strength.title ?? '')
+  return exercises.length > 0 && !/coming/i.test(title)
+}
+
+function hasRealCardio(plan: Record<string, unknown> | null | undefined) {
+  const cardio = (plan?.cardio ?? {}) as Record<string, unknown>
+  const title = String(cardio.title ?? '')
+  return Boolean(title) && !/coming/i.test(title)
+}
+
 async function planFor(memberId: string, swapReason?: CoachContext['swapReason']) {
   const today = await localDate()
+  const { data: existing } = await db.from('coach_plans').select('model, plan').eq('member_id', memberId).eq('date', today).maybeSingle()
+  // Swap / try-again: keep mobile strength, refresh cardio only.
+  if (existing && hasMobileStrength(existing.model, existing.plan as Record<string, unknown>)) {
+    return planCardioOnly(memberId, swapReason)
+  }
   const ctx = await buildContext(memberId, today, swapReason)
   if (swapReason === 'easier') ctx.signals.caps.intensity = 'easy'
   if (swapReason === 'shorter') {
@@ -95,6 +134,44 @@ async function planFor(memberId: string, swapReason?: CoachContext['swapReason']
     },
   }
   const { error } = await db.from('coach_plans').upsert(row) // Realtime pushes it to the kiosk
+  if (error) throw error
+  return row.plan
+}
+
+/** Fill or replace cardio (+ note/readiness) while preserving an existing strength block. */
+async function planCardioOnly(memberId: string, swapReason?: CoachContext['swapReason']) {
+  const today = await localDate()
+  const ctx = await buildContext(memberId, today, swapReason)
+  if (swapReason === 'easier') ctx.signals.caps.intensity = 'easy'
+  if (swapReason === 'shorter') {
+    ctx.signals.caps.cardioMaxMin = Math.max(15, Math.round(ctx.signals.caps.cardioMaxMin / 2))
+  }
+  const raw = await askCoach(ctx)
+  const plan = sanitize(raw, ctx.signals)
+  const { data: existing } = await db.from('coach_plans').select('plan, model').eq('member_id', memberId).eq('date', today).maybeSingle()
+  const prev = (existing?.plan ?? {}) as Record<string, unknown>
+  const nextPlan = {
+    ...prev,
+    note: plan.note ?? prev.note ?? '',
+    direction: ctx.signals.direction,
+    readiness: readinessFor(ctx.signals.direction),
+    basedOn: `${ctx.activities.length} activities in the last 30 days`,
+    cardio: { ...plan.cardio, points: POINTS.cardio },
+    strength: prev.strength ?? { ...plan.strength, points: POINTS.strength },
+  }
+  const model = typeof existing?.model === 'string' && existing.model.includes('mobile')
+    ? (existing.model.includes('coach') ? existing.model : `${existing.model}+coach`)
+    : coachModel()
+  const row = {
+    member_id: memberId,
+    date: today,
+    model,
+    swap_reason: swapReason ?? null,
+    direction: ctx.signals.direction,
+    signals: ctx.signals,
+    plan: nextPlan,
+  }
+  const { error } = await db.from('coach_plans').upsert(row)
   if (error) throw error
   return row.plan
 }

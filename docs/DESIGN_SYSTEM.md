@@ -364,7 +364,7 @@ The `Suspense` fallback for tab screens in `App.tsx`: the real sidebar plus an e
 - **Write-in:** a sticky note that turns into a 40-character text field with Cancel / Add, so a slot can hold anything ("Pizza night", "Grandma’s"). Saves as `{ text }` in the meal plan. Needs the on-screen keyboard on the Pi (see §11).
 - **Overlays over photos:** solid `--color-scrim` panels or 88–94% white panels. Never blur.
 - **Workout coach hero:** member-tint panel with the sparkle coach mark, a 1–2 sentence note that cites real data ("three runs last week"), a direction pill colored by readiness (Building · Holding steady · Easing back in · Welcome back · Lighter week · Recovery day) and "Ask for something else", which opens swap chips (Shorter · Easier today · No running · Indoors). While the coach works the note becomes "Thinking…" with three dots.
-- **Plan cards (Workout):** cardio in fjord, calisthenics in honey. Big stats row (minutes · distance or moves · effort), a target pill, one "why" line, then "I did it" (and "Start workout" for calisthenics). Done turns the card into a single-row panel: "Done · +N ★" stamp and Easy / Just right / Hard; the why line hides.
+- **Plan cards (Workout):** cardio in fjord, calisthenics in honey. Big stats row (minutes · distance or moves · effort), a target pill, one "why" line, then "I did it" (and "Start workout" for calisthenics). Done: success ring, tick icon, "Completed · {source}" kicker, recorded stats (pace for runs), a compact source chip (Strava/logged), paper "Done · +N ★" stamp + Easy / Just right / Hard on one row. Strength moves swap numbers for ticks and the move list scrolls if needed so the stamp stays visible.
 - **Month heat map:** 35 squares (5 weeks) with a kind glyph in each worked day (shoe / stroller / bike / dumbbell / leaf / sparkle for mixed). Colors: run fjord, walk moss, bike ocean, swim pine, strength honey, mobility plum, both berry, rest track. Today ringed. A streak band above the grid shows the consecutive active-day count (today still open if empty) with a short nudge. Legend, totals underneath. Tap a square for that day's activities. No chart library.
 - **Workout session:** full screen like cooking mode, Wake Lock on. Move name at 96px, dose, italic form cue, a 360px countdown ring for timed holds and rests (rests in fjord), set dots across the top, Up next chips, Pause and "Done, next" / "Skip rest". Finish: star burst, +points, "How did that feel?".
 
@@ -457,7 +457,7 @@ One-shot only; nothing here loops except the steam.
 
 ### Workout motion
 
-- Plan cards rise in with a 60ms stagger; done = stamp pops (`--dur-slow`), +points float up and fade.
+- Plan cards rise in with a 60ms stagger; done = tick icon + stamp pop (`--dur-slow`), completed route solidifies, +points toast floats up and fades.
 - Swap: chips slide down; the new plan cross-fades in. The coach's three "Thinking…" dots are one non-music in-flight loop (max ~10s), opacity and a small lift, 900ms cycle. Jukebox “starting playback” is the music equivalent (see Music motion).
 - Session: steps slide in from the right (400ms); set dots pop; the ring's `stroke-dashoffset` updates once a second (documented exception: one small SVG stroke). Finish: 8 stars burst out once and fade.
 - Heat map: first ~14 squares stagger in; the rest appear still. No looping anything on the overview.

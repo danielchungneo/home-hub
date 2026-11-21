@@ -15,6 +15,7 @@ import {
   useStravaLinks,
   useCreateMember,
   useDeleteMember,
+  useHousehold,
   useHouseholdSettings,
   useJukeboxCommand,
   useJukeboxState,
@@ -620,10 +621,12 @@ function titleCaseName(value: string) {
 
 function FamilySettings({ members }: { members: Member[] }) {
   const { requirePin } = useNav()
+  const household = useHousehold()
   const settings = useHouseholdSettings()
   const update = useUpdateMember()
   const create = useCreateMember()
   const remove = useDeleteMember()
+  const inviteCode = household.data?.invite_code
 
   const [editingId, setEditingId] = useState<string | null | 'new'>(null)
   const [draft, setDraft] = useState<MemberInput>(blankMember())
@@ -738,6 +741,18 @@ function FamilySettings({ members }: { members: Member[] }) {
 
   return (
     <>
+      <div className={s.invite}>
+        <Label>Phone join code</Label>
+        <p className={s.inviteDetail}>Anyone in the family can join Home Hub on their phone with this code.</p>
+        {inviteCode ? (
+          <p className={s.inviteCode} aria-label={`Household code ${inviteCode.split('').join(' ')}`}>
+            {inviteCode}
+          </p>
+        ) : (
+          <p className={s.inviteDetail}>{household.isPending ? 'Loading…' : 'No code yet'}</p>
+        )}
+      </div>
+
       <div className={s.members}>
         {members.map((m) => (
           <div key={m.id} {...memberColorProps(m.color)} className={m.active ? s.member : `${s.member} ${s.memberInactive}`}>
@@ -1172,7 +1187,7 @@ export default function Settings() {
   const lockMinsLeft = Math.max(0, Math.ceil((settingsUnlockedUntil - now.getTime()) / 60_000))
 
   const sections: { id: SectionId; label: string; sub: string; icon: IconName; color: ThemeColorToken }[] = [
-    { id: 'family', label: 'Family', sub: 'Add, hide, remove members', icon: 'sofa', color: 'moss' },
+    { id: 'family', label: 'Family', sub: 'Phone join code · members', icon: 'sofa', color: 'moss' },
     { id: 'workout', label: 'Workout coach', sub: 'Opt in, Strava, gear, limits', icon: 'dumbbell', color: 'honey' },
     { id: 'calendars', label: 'Calendars', sub: calendarCount ? `${calendarCount} Google calendar${calendarCount === 1 ? '' : 's'}` : 'Link Google accounts', icon: 'calendar', color: 'fjord' },
     { id: 'music', label: 'Music & speakers', sub: speakerCount ? `Spotify · ${speakerCount} speakers` : 'Spotify · speakers', icon: 'music', color: 'clay' },

@@ -37,6 +37,31 @@
 }
 .h2 { font-family: var(--font-display); font-weight: 400; font-size: var(--display-lg); line-height: 1; }
 
+.invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-sunken);
+  max-width: 520px;
+}
+.inviteDetail {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-ink-2);
+  line-height: 1.35;
+}
+.inviteCode {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--display-xl);
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
 .members { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .member { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-6); border: 1px solid var(--color-border); border-radius: var(--radius-xl); }
 .memberHead { display: flex; align-items: center; gap: var(--space-4); }

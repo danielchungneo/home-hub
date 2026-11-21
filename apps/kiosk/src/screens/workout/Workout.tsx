@@ -174,34 +174,72 @@ export default function Workout() {
   )
 }
 
+const SOURCE_LABEL: Record<Activity['source'], string> = {
+  strava: 'Strava',
+  hub: 'Logged here',
+  phone: 'Phone',
+  apple_health: 'Apple Health',
+}
+
+/** Pace from minutes + miles, e.g. "8:42/mi". */
+function paceLabel(minutes: number, distanceMi?: number): string | undefined {
+  if (distanceMi == null || distanceMi <= 0 || minutes <= 0) return undefined
+  const totalSec = Math.round((minutes / distanceMi) * 60)
+  const m = Math.floor(totalSec / 60)
+  const sec = totalSec % 60
+  return `${m}:${String(sec).padStart(2, '0')}/mi`
+}
+
 function CardioCard({ plan, done, onDone, onRate }: { plan: CoachPlan; done?: Activity; onDone: () => void; onRate: (f: Feel) => void }) {
   const c = plan.cardio
+  const kind = done?.kind && done.kind in CARDIO_ICON ? (done.kind as keyof typeof CARDIO_ICON) : c.kind
+  const title = done?.title || c.title
+  const miles = done?.distanceMi ?? c.distanceMi
+  const mins = done?.minutes ?? c.minutes
+  const pace = done ? paceLabel(done.minutes, done.distanceMi) : undefined
   return (
-    <section data-color="fjord" className={done ? `${s.card} ${s.cardDone}` : s.card} aria-label={`Cardio: ${c.title}`}>
+    <section data-color="fjord" className={done ? `${s.card} ${s.cardDone}` : s.card} aria-label={done ? `Cardio completed: ${title}` : `Cardio: ${c.title}`}>
       <div className={s.cardHead}>
-        <span className={s.cardIcon}><Icon name={CARDIO_ICON[c.kind]} size={40} stroke={2.2} /></span>
-        <span className={s.cardTitles}>
-          <span className={s.cardKicker}>Cardio · {c.effort}</span>
-          <span className={s.cardTitle}>{c.title}</span>
+        <span className={s.cardIcon} data-done={done ? '' : undefined}>
+          {done
+            ? <Icon name="tick" size={40} stroke={3} />
+            : <Icon name={CARDIO_ICON[kind]} size={40} stroke={2.2} />}
         </span>
-        <span className={s.points}><Star />+{c.points}</span>
+        <span className={s.cardTitles}>
+          <span className={s.cardKicker}>
+            {done
+              ? `Completed · ${SOURCE_LABEL[done.source]}`
+              : `Cardio · ${c.effort}`}
+          </span>
+          <span className={s.cardTitle}>{title}</span>
+        </span>
+        <span className={done ? s.pointsDone : s.points}><Star />+{c.points}</span>
       </div>
 
       <div className={s.stats}>
-        {c.distanceMi !== undefined && <Stat value={c.distanceMi.toFixed(1)} unit="miles" />}
-        <Stat value={String(c.minutes)} unit="minutes" />
-        {c.target && <span className={s.target}><Icon name="stopwatch" size={26} stroke={2.4} />{c.target}</span>}
+        {miles !== undefined && <Stat value={miles.toFixed(1)} unit="miles" />}
+        <Stat value={String(mins)} unit="minutes" />
+        {pace
+          ? <span className={s.target}><Icon name="stopwatch" size={26} stroke={2.4} />{pace}</span>
+          : !done && c.target
+            ? <span className={s.target}><Icon name="stopwatch" size={26} stroke={2.4} />{c.target}</span>
+            : null}
       </div>
 
-      <svg className={s.route} viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
+      <svg className={done ? `${s.route} ${s.routeDone}` : s.route} viewBox="0 0 560 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M10 90 C 90 20, 150 110, 230 60 S 380 10, 430 70 S 520 100, 550 30" pathLength="100" />
         <circle cx="10" cy="90" r="7" className={s.routeStart} />
         <circle cx="550" cy="30" r="9" className={s.routeEnd} />
       </svg>
 
-      <span className={s.why}>{c.why}</span>
-      <span className={s.spacer} />
-      {done ? <DonePanel points={c.points} done={done} onRate={onRate} />
+      {done ? (
+        <ActivitySummary done={done} />
+      ) : (
+        <span className={s.why}>{c.why}</span>
+      )}
+      {done ? null : <span className={s.spacer} />}
+      {done
+        ? <DonePanel points={c.points} done={done} onRate={onRate} />
         : <div className={s.actions}><Button size="lg" pill icon="tick" className={s.grow} onClick={onDone}>I did it</Button></div>}
     </section>
   )
@@ -209,38 +247,65 @@ function CardioCard({ plan, done, onDone, onRate }: { plan: CoachPlan; done?: Ac
 
 function StrengthCard({ plan, done, onStart, onDone, onRate }: { plan: CoachPlan; done?: Activity; onStart: () => void; onDone: () => void; onRate: (f: Feel) => void }) {
   const st = plan.strength
+  const title = done?.title || st.title
+  const mins = done?.minutes ?? st.minutes
   return (
-    <section data-color="honey" className={done ? `${s.card} ${s.cardDone}` : s.card} aria-label={`Calisthenics: ${st.title}`}>
+    <section data-color="honey" className={done ? `${s.card} ${s.cardDone}` : s.card} aria-label={done ? `Calisthenics completed: ${title}` : `Calisthenics: ${st.title}`}>
       <div className={s.cardHead}>
-        <span className={s.cardIcon}><Icon name="dumbbell" size={40} stroke={2.2} /></span>
-        <span className={s.cardTitles}>
-          <span className={s.cardKicker}>Calisthenics · {st.focus}</span>
-          <span className={s.cardTitle}>{st.title}</span>
+        <span className={s.cardIcon} data-done={done ? '' : undefined}>
+          {done
+            ? <Icon name="tick" size={40} stroke={3} />
+            : <Icon name="dumbbell" size={40} stroke={2.2} />}
         </span>
-        <span className={s.points}><Star />+{st.points}</span>
+        <span className={s.cardTitles}>
+          <span className={s.cardKicker}>
+            {done ? 'Completed · Calisthenics' : `Calisthenics · ${st.focus}`}
+          </span>
+          <span className={s.cardTitle}>{title}</span>
+        </span>
+        <span className={done ? s.pointsDone : s.points}><Star />+{st.points}</span>
       </div>
       <div className={s.stats}>
-        <Stat value={String(st.minutes)} unit="minutes" />
+        <Stat value={String(mins)} unit="minutes" />
         <Stat value={String(st.rounds)} unit={st.rounds === 1 ? 'round' : 'rounds'} />
         <Stat value={String(st.exercises.length)} unit="moves" />
       </div>
       <ol className={s.moves}>
         {st.exercises.map((e, i) => (
-          <li key={`${e.name}-${i}`} className={s.move} style={{ ['--n' as string]: i }}>
-            <span className={s.moveNum} aria-hidden="true">{i + 1}</span>
+          <li key={`${e.name}-${i}`} className={done ? `${s.move} ${s.moveDone}` : s.move} style={{ ['--n' as string]: i }}>
+            <span className={s.moveNum} aria-hidden="true">
+              {done ? <Icon name="tick" size={18} stroke={3} /> : i + 1}
+            </span>
             <span className={s.moveName}>{e.name}</span>
             <span className={s.moveDose}>{e.sets} × {e.reps ?? `${e.seconds}s`}</span>
           </li>
         ))}
       </ol>
-      <span className={s.why}>{st.why}</span>
-      <span className={s.spacer} />
-      {done ? <DonePanel points={st.points} done={done} onRate={onRate} />
+      {done ? null : <span className={s.why}>{st.why}</span>}
+      {done ? null : <span className={s.spacer} />}
+      {done
+        ? <DonePanel points={st.points} done={done} onRate={onRate} />
         : <div className={s.actions}>
             <Button variant="secondary" size="lg" pill onClick={onDone}>I did it</Button>
             <Button size="lg" pill icon="play" className={s.grow} onClick={onStart}>Start workout</Button>
           </div>}
     </section>
+  )
+}
+
+function ActivitySummary({ done }: { done: Activity }) {
+  const kindLabel =
+    done.kind === 'run' ? 'Run'
+      : done.kind === 'walk' ? 'Walk'
+        : done.kind === 'bike' ? 'Ride'
+          : done.kind === 'swim' ? 'Swim'
+            : 'Session'
+  const source = done.source === 'strava' ? 'Synced from Strava' : `${kindLabel} logged for the coach`
+  return (
+    <div className={s.activitySummary} data-source={done.source} aria-label={source}>
+      <Icon name={done.source === 'strava' ? CARDIO_ICON[done.kind as keyof typeof CARDIO_ICON] ?? 'shoe' : 'tick'} size={22} stroke={2.4} />
+      <span className={s.activitySummaryMeta}>{source}</span>
+    </div>
   )
 }
 
