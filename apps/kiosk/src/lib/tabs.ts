@@ -14,6 +14,12 @@ export const TAB_COLOR: Record<ScreenId, ThemeColorToken> = {
   recipes: 'plum',
   lists: 'ocean',
   jukebox: 'berry',
+  games: 'sand',
+  gallery: 'honey',
+  more: 'sand',
   profiles: 'rose',
   settings: 'slate',
 }
+
+/** Screens reached from More instead of their own sidebar item. */
+export const MORE_SCREENS: readonly ScreenId[] = ['games', 'gallery']

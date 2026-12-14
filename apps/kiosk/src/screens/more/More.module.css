@@ -1,0 +1,113 @@
+/* More: one doorway per tab, each built from its own room's material. */
+.doors {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+  gap: var(--space-6);
+}
+
+.door {
+  position: relative;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.door:active { transform: scale(0.99); }
+
+.preview {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.caption {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-10) var(--space-8);
+}
+.text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.name {
+  font-family: var(--font-display);
+  font-size: var(--display-lg);
+  line-height: 1;
+}
+.sub {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+/* Games: sand paper, like the hunt cards. */
+.games {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+.games .preview { background: var(--member-tint); }
+.games .sub { color: var(--color-ink-2); }
+.trail {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  transform: rotate(-2deg);
+}
+.paw {
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-star);
+  color: var(--color-ink);
+}
+.pawGhost { background: var(--member-tint); color: var(--color-ink-soft); }
+
+/* Bathroom art: a piece of the Loo-vre wall with the newest work hung under a picture light. */
+.gallery {
+  background: var(--loovre-wall);
+  color: var(--loovre-ink);
+}
+.gallery:focus-visible { outline-color: var(--loovre-gilt-shine); }
+.gallery .name { color: var(--loovre-gilt-shine); }
+.gallery .sub { color: var(--loovre-ink-2); }
+.gallery .caption { border-top: 1px solid var(--loovre-gilt-deep); }
+.light {
+  position: absolute;
+  inset: 0 15% 30%;
+  background: radial-gradient(ellipse 48% 92% at 50% 0%, var(--loovre-spot), transparent);
+}
+.mini {
+  position: relative;
+  transform: scale(0.82);
+}
+.bare {
+  position: relative;
+  color: var(--loovre-gilt-deep);
+}
+.newPill {
+  flex: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--loovre-gilt);
+  color: var(--loovre-ink-dark);
+  font-size: var(--text-md);
+  font-weight: var(--weight-heavy);
+}

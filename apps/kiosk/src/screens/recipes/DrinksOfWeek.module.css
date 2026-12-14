@@ -1,0 +1,128 @@
+/* Full-screen layer over the page area (the sidebar stays visible), like the pull-out card. */
+.layer { position: fixed; top: 0; right: 0; bottom: 0; left: var(--sidebar-width); z-index: 20; }
+.scrim { position: absolute; inset: 0; background: var(--color-scrim); }
+
+/* The kitchen wall the two cards are pinned to. */
+.sheet {
+  position: absolute; inset: 36px 40px;
+  display: flex; flex-direction: column; gap: var(--space-6);
+  padding: var(--space-7) var(--space-10) var(--space-10);
+  border-radius: var(--radius-3xl);
+  background: var(--color-wall);
+  box-shadow: var(--shadow-dialog);
+  animation: sheetRise var(--dur-sheet) var(--ease-out) backwards;
+}
+@keyframes sheetRise {
+  from { opacity: 0; transform: translateY(40px); }
+}
+
+.head { flex: none; display: flex; align-items: center; gap: var(--space-6); }
+.headText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-1); }
+.title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--display-xl); line-height: 1; }
+.sub { font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--color-ink-3); }
+
+/* ---------- Two paper cards, hand-pinned ---------- */
+.cards { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-10); }
+.card {
+  position: relative;
+  min-height: 0;
+  display: flex; flex-direction: column;
+  border-radius: var(--radius-xl); overflow: hidden;
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  transform: rotate(-0.5deg);
+}
+.card[data-kind='mocktail'] { transform: rotate(0.6deg); }
+.band { height: 14px; flex: none; background: var(--member); }
+
+.cardHead { flex: none; position: relative; display: flex; gap: var(--space-6); padding: var(--space-6) var(--space-8) var(--space-4); }
+.glassWell {
+  width: 150px; height: 168px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 18px;
+  background: var(--member-tint); color: var(--member);
+}
+.glass { width: 138px; height: 154px; display: block; }
+.cardHeadText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.kicker { font-size: var(--text-sm); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-label); color: var(--member); }
+.cardTitle { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: var(--display-lg); line-height: 1.05; }
+.blurb {
+  margin: 0; max-width: 46ch;
+  font-family: var(--font-display); font-style: italic; font-size: var(--text-xl); line-height: 1.35;
+  color: var(--color-ink-2);
+}
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+.chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm); font-weight: var(--weight-bold); color: var(--color-ink-2);
+}
+.stamp {
+  position: absolute; top: var(--space-6); right: var(--space-8);
+  padding: var(--space-2) 14px;
+  border: 3px solid var(--color-alert); border-radius: var(--radius-paper);
+  font-size: var(--text-md); font-weight: var(--weight-heavy); letter-spacing: var(--tracking-label); color: var(--color-alert);
+  transform: rotate(-6deg);
+}
+
+/* Ruled paper: every row is 40px so text sits on the lines. */
+.ruled {
+  flex: 1; min-height: 0;
+  display: flex; gap: var(--space-7);
+  padding: 0 var(--space-8);
+  background: repeating-linear-gradient(180deg, transparent 0 39px, var(--color-rule) 39px 40px);
+}
+.card[data-disliked] .ruled, .card[data-disliked] .cardHead > :not(.stamp) { opacity: 0.5; }
+.ingredients { width: 340px; flex: none; display: flex; flex-direction: column; min-height: 0; }
+.steps { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.ingredients > :global(.scroll-y), .steps > :global(.scroll-y) { flex: 1; min-height: 0; }
+.colLabel {
+  height: 40px; flex: none; display: flex; align-items: center;
+  font-size: 14px; font-weight: var(--weight-heavy); letter-spacing: var(--tracking-label); color: var(--color-ink-3);
+}
+.ing { min-height: 40px; display: flex; align-items: flex-start; gap: var(--space-3); }
+.amt { width: 76px; flex: none; line-height: 40px; font-size: 17px; font-weight: var(--weight-heavy); color: var(--member); }
+.ingName { flex: 1; min-width: 0; font-family: var(--font-display); font-style: italic; font-size: 20px; line-height: 40px; }
+.steps ol { margin: 0; padding: 0; list-style: none; }
+.step { display: flex; gap: var(--space-3); min-height: 80px; }
+.stepNum {
+  width: 34px; height: 34px; flex: none; margin-top: 3px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 17px; background: var(--member-tint); color: var(--member);
+  font-size: var(--text-sm); font-weight: var(--weight-heavy);
+}
+.stepText { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 20px; line-height: 40px; }
+.tip { display: block; font-family: var(--font-body); font-size: var(--text-sm); font-weight: var(--weight-bold); line-height: 40px; color: var(--color-ink-3); }
+
+.foot {
+  flex: none; display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-4) var(--space-8) var(--space-6);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+.spacer { flex: 1; }
+.done {
+  height: 64px;
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-tint); color: var(--color-success);
+  font-size: var(--text-md); font-weight: var(--weight-heavy);
+}
+
+/* ---------- Nothing mixed yet ---------- */
+.empty {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-4);
+  text-align: center;
+}
+.emptyGlass {
+  width: 128px; height: 128px;
+  display: grid; place-items: center;
+  border-radius: 64px;
+  background: var(--member-tint); color: var(--member);
+}
+.emptyTitle { font-family: var(--font-display); font-size: var(--display-lg); line-height: 1.1; }
+.emptyText { max-width: 52ch; font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--color-ink-2); }
+.error { max-width: 60ch; font-size: var(--text-md); font-weight: var(--weight-bold); color: var(--color-alert); }

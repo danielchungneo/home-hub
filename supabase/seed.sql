@@ -217,5 +217,7 @@ on conflict (household_id) do nothing;
 -- Workout coach: Daniel and Shelby opted in
 insert into public.athlete_profiles (member_id, coach_enabled, days_per_week, preferred_cardio, equipment, limitations)
 values
-  ('22222222-2222-2222-2222-222222222201', true, 5, '{run,bike}', '{Pull-up bar,Bands}', 'sore left knee — no jumping'),
+  ('22222222-2222-2222-2222-222222222201', true, 5, '{run,bike}', '{Pull-up bar,Bands}', 'sore left knee â€” no jumping'),
   ('22222222-2222-2222-2222-222222222202', true, 4, '{walk,bike}', '{Yoga mat}', 'stroller walks are fine; avoid floor work that needs both hands free');
+
+-- Bone Heist hunt content is seeded by migrations/20261210044112_bone_heist.sql.

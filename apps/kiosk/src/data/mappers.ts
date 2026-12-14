@@ -4,7 +4,7 @@ import {
   isMemberColorPreset,
   normalizePersonColor,
   normalizeRecipeTags,
-  type Activity, type ActivityKind, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachDirection, type CoachPlan, type Course, type Database, type Feel, type FoodPhoto, type Ingredient, type JukeboxFavorite, type JukeboxState, type Json, type LedgerEntry, type ListItem, type Member, type MemberColor, type NowPlaying, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type Speaker, type StravaLink,
+  type Activity, type ActivityKind, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachDirection, type CoachPlan, type Course, type Database, type DrinkGlass, type Feel, type FoodPhoto, type Ingredient, type JukeboxFavorite, type JukeboxState, type Json, type LedgerEntry, type ListItem, type Member, type MemberColor, type NowPlaying, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type Speaker, type StravaLink, type WeeklyDrink,
 } from '@hub/shared'
 import type { IconName } from '../components/Icon'
 import { weekday } from '../lib/format'
@@ -381,8 +381,9 @@ const PHOTO_PALETTE: Record<MemberColor, FoodPhoto['palette']> = {
   rose: ['#F1E6E6', '#8B5E5E', '#E9A27E', '#F4D58D'],
 }
 
-/** Derive course until `recipes.course` exists; map meal tags onto Breakfast / Dinner / Sweets. */
+/** Derive course until `recipes.course` exists; map meal tags onto Breakfast / Dinner / Sweets / Drinks. */
 export function courseFromTags(tags: string[]): Course {
+  if (tags.includes('Drink')) return 'Drinks'
   if (tags.includes('Dessert') || tags.includes('Sweets')) return 'Sweets'
   if (tags.includes('Breakfast')) return 'Breakfast'
   return 'Dinner'
@@ -391,7 +392,7 @@ export function courseFromTags(tags: string[]): Course {
 export const toRecipe = (r: Row<'recipes'>, imageUrl?: string | null): KioskRecipe => {
   const tags = normalizeRecipeTags(r.tags, { prepMin: r.prep_min, cookMin: r.cook_min })
   const row = r as Row<'recipes'> & { course?: Course | null; source?: string | null }
-  const course = row.course && ['Breakfast', 'Dinner', 'Sweets'].includes(row.course)
+  const course = row.course && ['Breakfast', 'Dinner', 'Sweets', 'Drinks'].includes(row.course)
     ? row.course
     : courseFromTags(tags)
   const photo: FoodPhoto = {
@@ -416,6 +417,28 @@ export const toRecipe = (r: Row<'recipes'>, imageUrl?: string | null): KioskReci
     imagePath: r.image_path,
     imageUrl: imageUrl ?? undefined,
     sourceUrl: r.source_url,
+  }
+}
+
+const DRINK_GLASSES: DrinkGlass[] = ['coupe', 'rocks', 'highball', 'wine', 'mug']
+
+export const toWeeklyDrink = (r: Row<'weekly_drinks'>): WeeklyDrink => {
+  const d = (r.drink ?? {}) as Record<string, Json | undefined>
+  const glass = DRINK_GLASSES.find((g) => g === d.glass) ?? 'rocks'
+  return {
+    id: r.id,
+    weekOf: r.week_of,
+    kind: r.kind === 'mocktail' ? 'mocktail' : 'cocktail',
+    title: String(d.title ?? ''),
+    blurb: String(d.blurb ?? ''),
+    glass,
+    color: typeof d.color === 'string' && /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : undefined,
+    servings: Number(d.servings) || 2,
+    prepMin: Number(d.prepMin) || 0,
+    ingredients: asIngredients(d.ingredients ?? []),
+    steps: asSteps(d.steps ?? []),
+    verdict: r.verdict === 'liked' || r.verdict === 'disliked' ? r.verdict : null,
+    recipeId: r.recipe_id,
   }
 }
 

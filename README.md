@@ -11,10 +11,12 @@ apps/kiosk          @hub/kiosk — React 18 + Vite touchscreen UI (Supabase-back
 apps/mobile         @hub/mobile — Expo placeholder (Login / Home)
 apps/music-agent    @hub/music-agent — phase-2 Node stub (not needed for v1)
 packages/shared     @hub/shared — UI types, DB types, Supabase client factory, constants
-docs/               DESIGN_SYSTEM.md, JUKEBOX.md, TASKS.md
-supabase/           Migrations, seed, config
+docs/               DESIGN_SYSTEM.md, JUKEBOX.md, TASKS.md, house-puzzle.md
+supabase/           Migrations, seed, config (House Puzzle schema + RPCs in the bone_heist migration)
 pi/                 Raspberry Pi setup, Caddy config and deploy scripts
 ```
+
+House Puzzle: kiosk **Games** tab (scoreboard, timer, hints, code keypad, leaderboard) + phone web app and `/api/hunt/*` in the separate `smart-home` Vercel repo. Spec: [`docs/house-puzzle.md`](./docs/house-puzzle.md).
 
 ## Kiosk
 
@@ -43,7 +45,7 @@ pnpm build:kiosk    # type-check + build into apps/kiosk/dist/
 
 ## Deploy to the Pi
 
-The kiosk runs on a Raspberry Pi 3 B+ (`home-hub.local`, user `danielchung`) in Chromium kiosk mode, served by Caddy from `/var/www/hub` on `http://localhost` only. Provision a fresh Pi once with `bash pi/setup.sh` (run on the Pi, from a copy of the `pi/` folder).
+The kiosk runs on a Raspberry Pi 3 B+ (`home-hub.local`, user `danielchung`) in Chromium kiosk mode, served by Caddy from `/var/www/hub` on `http://localhost` only. Provision a fresh Pi once with `bash pi/setup.sh` (run on the Pi, from a copy of the `pi/` folder). That setup enables zram, disables Wi‑Fi power save, persists the journal, pets the hardware watchdog, launches Chromium with low-memory flags, and runs a CDP watchdog that can soft-restart `getty@tty1` if the UI goes blank. Re-apply just those hardenings anytime with `bash pi/harden-kiosk.sh`.
 
 From Windows, in the repo root:
 

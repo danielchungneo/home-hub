@@ -303,7 +303,7 @@ Family CRUD · Workout coach opt-in/goals/equipment/Strava status · Calendars �
 | Full cooking as primary display | Companion only |
 | Device Wi‑Fi restart | Pi helper |
 | Photos slideshow | Future; upload can come earlier |
-| House Puzzle | Spec only (`docs/house-puzzle.md`) |
+| House Puzzle | Phone web + kiosk Games tab (`docs/house-puzzle.md`); not in Expo |
 
 ---
 

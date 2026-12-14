@@ -386,6 +386,12 @@ verify_jwt = false
 [functions.list-share]
 verify_jwt = false
 
+[functions.bathroom-art]
+verify_jwt = false
+
+[functions.bathroom-games]
+verify_jwt = false
+
 [functions.kroger-aisles]
 verify_jwt = true
 

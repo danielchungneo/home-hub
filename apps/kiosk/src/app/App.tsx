@@ -2,7 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import { ErrorBoundary, ErrorScreen } from '../components/ErrorScreen'
 import { ScreenLoading } from '../components/ScreenLoading'
-import { useHouseholdSettings } from '../data/hooks'
+import { useHouseholdSettings, useMarkGalleryArtSeen, useNewGalleryArt } from '../data/hooks'
+import { useLive } from '../data/live'
 import { useIdle } from '../hooks/useIdle'
 import type { ScreenId } from '@hub/shared'
 import { NavContext, type Nav, type PinRequest } from './nav'
@@ -17,6 +18,9 @@ const screenLoaders = {
   recipes: () => import('../screens/recipes/Recipes'),
   lists: () => import('../screens/lists/Lists'),
   jukebox: () => import('../screens/jukebox/Jukebox'),
+  games: () => import('../screens/games/Games'),
+  gallery: () => import('../screens/gallery/Gallery'),
+  more: () => import('../screens/more/More'),
   profiles: () => import('../screens/profiles/Profiles'),
   settings: () => import('../screens/Settings'),
 } satisfies Record<ScreenId, () => Promise<{ default: () => JSX.Element }>>
@@ -27,6 +31,7 @@ const loaders = {
   idle: () => import('../screens/Idle'),
   sleep: () => import('../screens/Sleep'),
   pinDialog: () => import('../screens/PinDialog'),
+  newArt: () => import('../screens/NewArt'),
 }
 
 /** Loaders that already ran (by navigation or preload), so the preloader skips them. */
@@ -43,6 +48,9 @@ const Cooking = lazy(track('cooking', loaders.cooking))
 const Idle = lazy(track('idle', loaders.idle))
 const Sleep = lazy(track('sleep', loaders.sleep))
 const PinDialog = lazy(track('pinDialog', loaders.pinDialog))
+const NewArt = lazy(track('newArt', loaders.newArt))
+
+const pieceKey = (p: { kind: string; id: string }) => `${p.kind}:${p.id}`
 
 const PRELOAD_DELAY_MS = 2000
 const PRELOAD_GAP_MS = 200
@@ -59,7 +67,7 @@ function fromHash() {
     screen: (h in screens ? h : h.startsWith('jukebox') ? 'jukebox' : h.startsWith('workout') ? 'workout' : 'tasks') as ScreenId, // #tasks-add / #workout-session
     idle: h === 'idle',
     sleep: h === 'sleep',
-    cooking: h === 'cooking' ? 'sheetpan' : null,
+    cooking: h === 'cooking' ? { recipeId: 'sheetpan' } : null,
     pin: h === 'pin',
   }
 }
@@ -69,16 +77,30 @@ export function App() {
   const settings = useHouseholdSettings()
   const initial = useMemo(fromHash, [])
   const [screen, setScreen] = useState<ScreenId>(initial.screen)
-  const [cooking, setCooking] = useState<string | null>(initial.cooking)
+  const [cooking, setCooking] = useState<{ recipeId: string; servings?: number } | null>(initial.cooking)
   const [pin, setPin] = useState<PinRequest | null>(
     initial.pin ? { title: 'To approve Shelby’s reward', detail: 'Uninterrupted nap · 120 stars', onSuccess: () => {} } : null,
   )
   const [sleeping, setSleeping] = useState(initial.sleep)
   const [settingsUnlockedUntil, setSettingsUnlockedUntil] = useState(0)
-  const [idle, forceIdle] = useIdle(settings.data?.idleMinutes ?? 5)
+  const [awake, setAwake] = useState(false)
+  const [idleRaw, forceIdle] = useIdle(settings.data?.idleMinutes ?? 5)
+  const idle = idleRaw && !awake
   const [slideshow, setSlideshow] = useState(initial.idle)
   const [signInError, setSignInError] = useState<Error | null>(null)
   const [signInAttempt, setSignInAttempt] = useState(0)
+
+  // New bathroom art keeps announcing itself until it's marked as seen. "Later" hides the pieces
+  // on the wall right now, until the hub next wakes from idle or sleep or another piece arrives.
+  const newArt = useNewGalleryArt()
+  const markArtSeen = useMarkGalleryArtSeen()
+  useLive('bathroom_doodles', 'galleryUnseen', 'gallery')
+  useLive('bathroom_games', 'galleryUnseen', 'gallery')
+  const [artLater, setArtLater] = useState<Set<string> | null>(null)
+  const away = idle || slideshow || sleeping
+  useEffect(() => { if (away) setArtLater(null) }, [away])
+  const pieces = newArt.data ?? []
+  const showArt = !away && !awake && !cooking && !pin && pieces.some((p) => !artLater?.has(pieceKey(p)))
 
   // Any interaction ends a manually started slideshow too.
   useEffect(() => {
@@ -94,8 +116,15 @@ export function App() {
     let cancelled = false
     void (async () => {
       try {
-        const { ensureSession } = await import('../lib/supabase')
+        const { ensureSession, supabase } = await import('../lib/supabase')
         await ensureSession()
+        // A reload mid-hunt goes straight back to the scoreboard.
+        const { data: liveHunt } = await supabase
+          .from('hunt_sessions')
+          .select('id')
+          .in('status', ['lobby', 'running', 'paused'])
+          .limit(1)
+        if (!cancelled && liveHunt?.length && !window.location.hash) setScreen('games')
       } catch (err) {
         console.error('[hub] sign-in failed', err)
         if (!cancelled) setSignInError(err instanceof Error ? err : new Error(String(err)))
@@ -131,11 +160,12 @@ export function App() {
   const nav: Nav = useMemo(() => ({
     screen,
     go: (s) => { setCooking(null); setScreen(s) },
-    cook: (id) => setCooking(id),
+    cook: (id, servings) => setCooking({ recipeId: id, servings }),
     requirePin: (req) => setPin(req),
     settingsUnlockedUntil,
     markSettingsUnlocked: setSettingsUnlockedUntil,
     sleep: () => setSleeping(true),
+    keepAwake: setAwake,
   }), [screen, forceIdle, settingsUnlockedUntil])
 
   if (signInError) {
@@ -156,12 +186,21 @@ export function App() {
     <NavContext.Provider value={nav}>
       <ErrorBoundary>
         <Suspense fallback={<ScreenLoading />}>
-          {cooking ? <Cooking recipeId={cooking} onExit={() => setCooking(null)} /> : <Screen />}
+          {cooking ? <Cooking recipeId={cooking.recipeId} servings={cooking.servings} onExit={() => setCooking(null)} /> : <Screen />}
         </Suspense>
         <Suspense fallback={null}>
           {(idle || slideshow) && !sleeping && !cooking && <Idle />}
           {sleeping && <Sleep onWake={() => setSleeping(false)} />}
           {pin && <PinDialog request={pin} onClose={() => setPin(null)} />}
+          {showArt && (
+            <NewArt
+              pieces={pieces}
+              busy={markArtSeen.isPending}
+              onSeen={(piece) => markArtSeen.mutate([piece])}
+              onSeenAll={() => markArtSeen.mutate(pieces)}
+              onLater={() => setArtLater(new Set(pieces.map(pieceKey)))}
+            />
+          )}
         </Suspense>
       </ErrorBoundary>
     </NavContext.Provider>

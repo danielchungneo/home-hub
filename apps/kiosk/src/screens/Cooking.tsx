@@ -37,7 +37,16 @@ function useCountdown(totalSec: number, running: boolean, resetKey: number) {
   return { left, display: formatClock(left), done: left === 0 && totalSec > 0 }
 }
 
-export default function Cooking({ recipeId, onExit }: { recipeId: string; onExit: () => void }) {
+export default function Cooking({
+  recipeId,
+  servings,
+  onExit,
+}: {
+  recipeId: string
+  /** Adjusted servings from the recipe card; defaults to the recipe’s base servings. */
+  servings?: number
+  onExit: () => void
+}) {
   const { data: recipes = [] } = useRecipes()
   const { data: household } = useHousehold()
   const recipe = recipes.find((r) => r.id === recipeId) ?? recipes[0]
@@ -56,6 +65,12 @@ export default function Cooking({ recipeId, onExit }: { recipeId: string; onExit
   const steps = recipe?.steps ?? []
   const step = steps[i]
   const defaultMin = step?.timerMin && step.timerMin > 0 ? Math.round(step.timerMin) : null
+  const activeServings = servings ?? recipe?.servings ?? 1
+  const scale = recipe?.servings ? activeServings / recipe.servings : 1
+  const scaledIngredients = (recipe?.ingredients ?? []).map((ing) => ({
+    ...ing,
+    qty: ing.qty * scale,
+  }))
 
   useEffect(() => {
     setI(0)
@@ -71,7 +86,7 @@ export default function Cooking({ recipeId, onExit }: { recipeId: string; onExit
 
   const totalSec = Math.max(0, durationMin) * 60
   const { left, display, done } = useCountdown(timerOn ? totalSec : 0, timerOn && running, resetKey)
-  const uses = ingredientsForStep(step, recipe?.ingredients ?? [])
+  const uses = ingredientsForStep(step, scaledIngredients)
   const last = steps.length > 0 && i === steps.length - 1
 
   const goTo = (n: number) => {
@@ -109,7 +124,7 @@ export default function Cooking({ recipeId, onExit }: { recipeId: string; onExit
       <header className={s.header}>
         <Button variant="rail" size="lg" pill icon="close" onClick={onExit}>Exit</Button>
         <div className={s.titles}>
-          <Label>Cooking mode</Label>
+          <Label>Cooking mode · Serves {activeServings}</Label>
           <span className={s.recipe}>{recipe.title}</span>
         </div>
         <Button

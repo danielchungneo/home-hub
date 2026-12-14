@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import type { Member, ScreenId, ThemeColorToken } from '@hub/shared'
 import { useNav } from '../app/nav'
-import { useHouseholdSettings, useWeather } from '../data/hooks'
+import { useHouseholdSettings, useNewGalleryArt, useWeather } from '../data/hooks'
 import { useClock } from '../hooks/useClock'
 import { usePendingWorkoutsToday } from '../hooks/usePendingWorkoutsToday'
 import { memberColorProps } from '../lib/colors'
 import { formatTimeOfDay, time, weekday } from '../lib/format'
-import { TAB_COLOR } from '../lib/tabs'
+import { MORE_SCREENS, TAB_COLOR } from '../lib/tabs'
 import { Icon, type IconName } from './Icon'
 import s from './AppShell.module.css'
 
@@ -20,6 +20,7 @@ const TABS: { id: ScreenId; label: string; icon: IconName }[] = [
   { id: 'lists', label: 'Lists', icon: 'list' },
   { id: 'jukebox', label: 'Jukebox', icon: 'music' },
   { id: 'profiles', label: 'Profiles', icon: 'people' },
+  { id: 'more', label: 'More', icon: 'ellipsis' },
 ]
 
 /** Left icon rail. Sleep and Settings are pinned to the bottom. */
@@ -27,6 +28,7 @@ export function Sidebar() {
   const { screen, go, sleep, requirePin, settingsUnlockedUntil, markSettingsUnlocked } = useNav()
   const settings = useHouseholdSettings()
   const pendingWorkouts = usePendingWorkoutsToday()
+  const newArt = (useNewGalleryArt().data?.length ?? 0) > 0
 
   const openSettings = () => {
     const protect = settings.data?.pinProtectSettings ?? true
@@ -54,9 +56,10 @@ export function Sidebar() {
           label={t.label}
           icon={t.icon}
           color={TAB_COLOR[t.id]}
-          active={screen === t.id}
+          active={screen === t.id || (t.id === 'more' && MORE_SCREENS.includes(screen))}
           onClick={() => go(t.id)}
           pending={t.id === 'workout' ? pendingWorkouts : undefined}
+          dot={t.id === 'more' && newArt ? 'New bathroom art' : undefined}
         />
       ))}
       <div className={s.spacer} />
@@ -74,7 +77,7 @@ export function Sidebar() {
 }
 
 function NavItem({
-  label, icon, color, active, onClick, quiet, pending,
+  label, icon, color, active, onClick, quiet, pending, dot,
 }: {
   label: string
   icon: IconName
@@ -85,14 +88,16 @@ function NavItem({
   quiet?: boolean
   /** Member-colored pips for people who still need a workout today */
   pending?: Member[]
+  /** Something new behind this tab; the text is read out with the label. */
+  dot?: string
 }) {
   const pendingNames = pending?.map((m) => m.name) ?? []
   const pendingHint =
-    pendingNames.length === 0
+    dot ?? (pendingNames.length === 0
       ? null
       : pendingNames.length === 1
         ? `${pendingNames[0]} still needs a workout`
-        : `${pendingNames.join(', ')} still need a workout`
+        : `${pendingNames.join(', ')} still need a workout`)
 
   return (
     <button
@@ -116,6 +121,7 @@ function NavItem({
             ))}
           </span>
         )}
+        {dot && <span className={s.newDot} />}
       </span>
       <span className={s.label}>{label}</span>
     </button>

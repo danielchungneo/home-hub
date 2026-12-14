@@ -2,7 +2,7 @@ import type { Course, MealEntry } from '@hub/shared'
 import { quantity } from './format'
 import type { Recipe } from './types'
 
-export const COURSES: Course[] = ['Breakfast', 'Dinner', 'Sweets']
+export const COURSES: Course[] = ['Breakfast', 'Dinner', 'Sweets', 'Drinks']
 
 export const totalMin = (r: Recipe) => r.prepMin + r.cookMin
 export const isQuick = (r: Recipe) => totalMin(r) <= 30

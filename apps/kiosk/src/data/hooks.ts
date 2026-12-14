@@ -11,7 +11,7 @@ import {
   normalizeIngredientName,
   normalizeRecipeTags,
   parseGroceryQty,
-  type Activity, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachPlan, type Database, type Feel, type GroceryQty, type HouseholdSettings, type Ingredient, type Json, type JukeboxFavorite, type ListItem, type MediaKind, type Member, type MemberColor, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type StravaLink, type SwapReason,
+  type Activity, type AthleteProfile, type CalendarEvent, type CalendarSource, type CardioKind, type CoachPlan, type Database, type Feel, type GroceryQty, type HouseholdSettings, type Ingredient, type Json, type JukeboxFavorite, type ListItem, type MediaKind, type Member, type MemberColor, type QueueItem, type RecipeStep, type Redemption, type RewardAisle, type RewardDeal, type StravaLink, type SwapReason, type WeeklyDrink,
 } from '@hub/shared'
 import { ensureSession, supabase } from '../lib/supabase'
 import { fetchOpenMeteo, type GeoPlace, type Weather } from '../lib/weather'
@@ -43,6 +43,7 @@ import {
   toSpeaker,
   toTask,
   toTaskTemplate,
+  toWeeklyDrink,
   type MealCalendarRow,
   type MealPlanRow,
 } from './mappers'
@@ -402,7 +403,7 @@ const householdQuery = () =>
       await ensureSession()
       const { data, error } = await supabase
         .from('households')
-        .select('id, name, invite_code, import_token, location_lat, location_lon, timezone')
+        .select('id, name, invite_code, import_token, bathroom_art_token, location_lat, location_lon, timezone')
         .limit(1)
         .maybeSingle()
       if (error) throw new Error(error.message)
@@ -1318,8 +1319,8 @@ export function useUpdateRecipe() {
           tags: input.tags
             ? normalizeRecipeTags(input.tags, { prepMin: input.prepMin, cookMin: input.cookMin })
             : input.tags,
-          ingredients: input.ingredients as unknown as Json,
-          steps: input.steps as unknown as Json,
+          ingredients: input.ingredients as unknown as NonNullable<Json> | undefined,
+          steps: input.steps as unknown as NonNullable<Json> | undefined,
           favorite: input.favorite,
         }).eq('id', input.id),
       ),
@@ -1387,6 +1388,91 @@ export function useDeleteRecipe() {
       void refetch(queryClient, 'recipes')
       void queryClient.invalidateQueries({ queryKey: ['mealPlan'] })
     },
+  })
+}
+
+// Drinks of the week — the `drinks` edge function writes them; saving/rejecting goes through RPCs.
+
+const weeklyDrinksQuery = (weekOf: string) =>
+  queryOptions({
+    queryKey: ['weeklyDrinks', weekOf],
+    queryFn: async () =>
+      (await run(() => supabase.from('weekly_drinks').select('*').eq('week_of', weekOf).order('kind'))).map(toWeeklyDrink),
+  })
+
+export const useWeeklyDrinks = (weekOf: string) => useQuery(weeklyDrinksQuery(weekOf))
+
+/** Asks the bartender for this week's drinks when they're missing (the Sunday cron normally has). */
+export function useMixWeeklyDrinks() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      await ensureSession()
+      const { data, error } = await supabase.functions.invoke<{
+        results?: { ok: boolean; error?: string }[]
+        error?: string
+      }>('drinks', { body: {} })
+      if (error) throw new Error(error.message)
+      const failed = data?.error ?? data?.results?.find((r) => !r.ok)?.error
+      if (failed) throw new Error(failed)
+    },
+    onSettled: () => refetch(queryClient, 'weeklyDrinks'),
+  })
+}
+
+export function useSaveWeeklyDrink() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (drink: WeeklyDrink) => run(() => supabase.rpc('save_weekly_drink', { p_id: drink.id })),
+    onSettled: () => refetch(queryClient, 'weeklyDrinks', 'recipes'),
+  })
+}
+
+/** "Not for us": remembers the verdict and takes the drink back out of the recipe box. */
+export function useDislikeWeeklyDrink() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (drink: WeeklyDrink) => {
+      await ensureSession()
+      // Someone may have added a photo to the saved recipe from their phone.
+      let photo: string | null = null
+      if (drink.recipeId) {
+        const { data, error } = await supabase.from('recipes').select('image_path').eq('id', drink.recipeId).maybeSingle()
+        if (error) throw new Error(error.message)
+        photo = data?.image_path ?? null
+      }
+      await run(() => supabase.rpc('dislike_weekly_drink', { p_id: drink.id }))
+      if (photo) await supabase.storage.from('recipe-images').remove([photo])
+    },
+    onMutate: (drink) =>
+      optimistic<WeeklyDrink[]>(queryClient, ['weeklyDrinks', drink.weekOf], (list) =>
+        list.map((d) => (d.id === drink.id ? { ...d, verdict: 'disliked', recipeId: null } : d)),
+      ),
+    onError: (_err, _drink, rollback) => rollback?.(),
+    onSettled: () => {
+      void refetch(queryClient, 'weeklyDrinks', 'recipes')
+      void queryClient.invalidateQueries({ queryKey: ['mealPlan'] })
+    },
+  })
+}
+
+/** Adds a drink's ingredients to the Family calendar's grocery list (falls back to the list named Groceries). */
+export function useAddDrinkIngredients() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (drink: WeeklyDrink) => {
+      await ensureSession()
+      const { data: family, error } = await supabase.from('meal_calendars').select('list_id').is('member_id', null).limit(1).maybeSingle()
+      if (error) throw new Error(error.message)
+      let listId = family?.list_id
+      if (!listId) {
+        const lists = await run(() => supabase.from('lists').select('id, name').order('sort_order'))
+        listId = lists.find((l) => ['groceries', 'grocery'].includes(l.name.trim().toLowerCase()))?.id
+      }
+      if (!listId) throw new Error('No Groceries list yet. Add one on the Lists screen.')
+      return addIngredientsToList(queryClient, listId, drink.ingredients)
+    },
+    onSettled: () => refetch(queryClient, 'lists'),
   })
 }
 
@@ -1547,10 +1633,99 @@ async function applyKrogerAisles(listId: string, texts: string[]) {
   }
 }
 
+/**
+ * Add recipe ingredients to a grocery list: skip non-shoppables (water, ice), merge repeats, and add
+ * amounts onto items already on the list. Kroger aisles fill in afterwards.
+ */
+async function addIngredientsToList(queryClient: QueryClient, listId: string, ingredients: Ingredient[]) {
+  const lists = await run(() =>
+    supabase
+      .from('lists')
+      .select('id, name, list_items(id, text, quantity)')
+      .eq('id', listId)
+      .limit(1),
+  )
+  const groceries = lists[0]
+  if (!groceries) throw new Error('No grocery list found')
+
+  type Agg = {
+    text: string
+    qty: GroceryQty | { display: string } | null
+    category: string
+  }
+  const byName = new Map<string, Agg>()
+  for (const ing of ingredients) {
+    if (!isShoppableIngredient(ing.name)) continue
+    const key = normalizeIngredientName(ing.name)
+    if (!key) continue
+    const nextQty = ingredientToGroceryQty(ing)
+    const existing = byName.get(key)
+    if (!existing) {
+      byName.set(key, {
+        text: ing.name,
+        qty: nextQty,
+        category: guessGroceryAisle(ing.name),
+      })
+      continue
+    }
+    existing.qty = mergeGroceryQty(
+      existing.qty && !('display' in existing.qty) ? existing.qty : parseGroceryQty(groceryQtyToString(existing.qty)),
+      nextQty,
+    )
+  }
+
+  const existingByKey = new Map(
+    (groceries.list_items ?? []).map((i) => [
+      normalizeIngredientName(i.text),
+      { id: i.id, text: i.text, quantity: i.quantity as string | null },
+    ]),
+  )
+
+  const toInsert: { list_id: string; text: string; quantity: string | null; category: string }[] = []
+  const toUpdate: { id: string; quantity: string }[] = []
+
+  for (const [key, value] of byName) {
+    const qtyText = groceryQtyToString(value.qty) ?? null
+    const onList = existingByKey.get(key)
+    if (!onList) {
+      toInsert.push({
+        list_id: groceries.id,
+        text: value.text,
+        quantity: qtyText,
+        category: value.category,
+      })
+      continue
+    }
+    // Same item already on the list — add this amount onto it when possible.
+    const merged = mergeGroceryQty(parseGroceryQty(onList.quantity), value.qty && !('display' in value.qty) ? value.qty : parseGroceryQty(qtyText))
+    const mergedText = groceryQtyToString(merged)
+    if (mergedText && mergedText !== (onList.quantity ?? '')) {
+      toUpdate.push({ id: onList.id, quantity: mergedText })
+    }
+  }
+
+  if (toInsert.length) {
+    await run(() => supabase.from('list_items').insert(toInsert))
+    void applyKrogerAisles(
+      groceries.id,
+      toInsert.map((row) => row.text),
+    ).then(() => refetch(queryClient, 'lists'))
+  }
+  for (const row of toUpdate) {
+    await run(() => supabase.from('list_items').update({ quantity: row.quantity }).eq('id', row.id))
+  }
+  return {
+    added: toInsert.length,
+    updated: toUpdate.length,
+    listId: groceries.id,
+    listName: groceries.name,
+  }
+}
+
 export function useAddWeekIngredients() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       entries,
       recipes,
       listId,
@@ -1560,93 +1735,10 @@ export function useAddWeekIngredients() {
       /** Target grocery list for this meal calendar. */
       listId: string
     }) => {
-      const lists = await run(() =>
-        supabase
-          .from('lists')
-          .select('id, name, list_items(id, text, quantity)')
-          .eq('id', listId)
-          .limit(1),
+      const ingredients = entries.flatMap((entry) =>
+        (entry.recipeId ? recipes.find((r) => r.id === entry.recipeId)?.ingredients : undefined) ?? [],
       )
-      const groceries = lists[0]
-      if (!groceries) throw new Error('No grocery list found')
-
-      type Agg = {
-        text: string
-        qty: GroceryQty | { display: string } | null
-        category: string
-      }
-      const byName = new Map<string, Agg>()
-      for (const entry of entries) {
-        if (!entry.recipeId) continue
-        const recipe = recipes.find((r) => r.id === entry.recipeId)
-        if (!recipe) continue
-        for (const ing of recipe.ingredients) {
-          if (!isShoppableIngredient(ing.name)) continue
-          const key = normalizeIngredientName(ing.name)
-          if (!key) continue
-          const nextQty = ingredientToGroceryQty(ing)
-          const existing = byName.get(key)
-          if (!existing) {
-            byName.set(key, {
-              text: ing.name,
-              qty: nextQty,
-              category: guessGroceryAisle(ing.name),
-            })
-            continue
-          }
-          existing.qty = mergeGroceryQty(
-            existing.qty && !('display' in existing.qty) ? existing.qty : parseGroceryQty(groceryQtyToString(existing.qty)),
-            nextQty,
-          )
-        }
-      }
-
-      const existingByKey = new Map(
-        (groceries.list_items ?? []).map((i) => [
-          normalizeIngredientName(i.text),
-          { id: i.id, text: i.text, quantity: i.quantity as string | null },
-        ]),
-      )
-
-      const toInsert: { list_id: string; text: string; quantity: string | null; category: string }[] = []
-      const toUpdate: { id: string; quantity: string }[] = []
-
-      for (const [key, value] of byName) {
-        const qtyText = groceryQtyToString(value.qty) ?? null
-        const onList = existingByKey.get(key)
-        if (!onList) {
-          toInsert.push({
-            list_id: groceries.id,
-            text: value.text,
-            quantity: qtyText,
-            category: value.category,
-          })
-          continue
-        }
-        // Same item already on the list — add this week's amount onto it when possible.
-        const merged = mergeGroceryQty(parseGroceryQty(onList.quantity), value.qty && !('display' in value.qty) ? value.qty : parseGroceryQty(qtyText))
-        const mergedText = groceryQtyToString(merged)
-        if (mergedText && mergedText !== (onList.quantity ?? '')) {
-          toUpdate.push({ id: onList.id, quantity: mergedText })
-        }
-      }
-
-      if (toInsert.length) {
-        await run(() => supabase.from('list_items').insert(toInsert))
-        void applyKrogerAisles(
-          groceries.id,
-          toInsert.map((row) => row.text),
-        ).then(() => refetch(queryClient, 'lists'))
-      }
-      for (const row of toUpdate) {
-        await run(() => supabase.from('list_items').update({ quantity: row.quantity }).eq('id', row.id))
-      }
-      return {
-        added: toInsert.length,
-        updated: toUpdate.length,
-        listId: groceries.id,
-        listName: groceries.name,
-      }
+      return addIngredientsToList(queryClient, listId, ingredients)
     },
     onSettled: () => refetch(queryClient, 'lists'),
   })
@@ -2004,5 +2096,168 @@ export function useUpsertAthleteProfile() {
         return copy
       }),
     onSettled: () => refetch(queryClient, 'athleteProfiles', 'coachPlans'),
+  })
+}
+
+// ---------- Bathroom art (Loo-vre): new pieces waiting to be seen on the kiosk ----------
+
+export type GalleryGameType = 'porcelain_picasso' | 'toilet_telephone'
+
+export interface GalleryTurn {
+  turnIndex: number
+  artist: string
+  section: string | null
+  text: string | null
+  imageUrl: string | null
+}
+
+export type GalleryPiece =
+  | {
+    kind: 'doodle'
+    id: string
+    arrivedAt: string
+    seen: boolean
+    artist: string
+    rating: number
+    comment: string | null
+    imageUrl: string | null
+  }
+  | {
+    kind: 'game'
+    id: string
+    arrivedAt: string
+    seen: boolean
+    gameType: GalleryGameType
+    turns: GalleryTurn[]
+  }
+
+const GALLERY_BUCKET = 'bathroom-doodles'
+/** Signed image links outlive the refetch interval, so a hanging piece never loses its picture. */
+const GALLERY_URL_TTL_S = 60 * 60
+const GALLERY_REFRESH_MS = 30 * 60_000
+const GALLERY_UNSEEN_BATCH = 12
+/** The wall loads full-size drawings, so keep it to the most recent pieces on the Pi. */
+const GALLERY_WALL_LIMIT = 40
+
+async function signGalleryImages(paths: string[]) {
+  if (!paths.length) return new Map<string, string>()
+  const { data, error } = await supabase.storage.from(GALLERY_BUCKET).createSignedUrls(paths, GALLERY_URL_TTL_S)
+  if (error) throw new Error(error.message)
+  const urls = new Map<string, string>()
+  for (const row of data ?? []) if (row.path && row.signedUrl) urls.set(row.path, row.signedUrl)
+  return urls
+}
+
+/** Doodles and finished games as one list, oldest first (unseen) or newest first (the wall). */
+async function fetchGalleryPieces({ unseenOnly, limit }: { unseenOnly: boolean; limit: number }): Promise<GalleryPiece[]> {
+  await ensureSession()
+  let doodleQuery = supabase
+    .from('bathroom_doodles')
+    .select('id, image_path, signature, rating, comment, created_at, kiosk_seen_at')
+    .order('created_at', { ascending: unseenOnly })
+    .limit(limit)
+  let gameQuery = supabase
+    .from('bathroom_games')
+    .select('id, type, completed_at, kiosk_seen_at, bathroom_game_turns(turn_index, display_name, section, text_content, drawing_image_path)')
+    .eq('status', 'completed')
+    .order('completed_at', { ascending: unseenOnly })
+    .limit(limit)
+  if (unseenOnly) {
+    doodleQuery = doodleQuery.is('kiosk_seen_at', null)
+    gameQuery = gameQuery.is('kiosk_seen_at', null)
+  }
+  const [doodles, games] = await Promise.all([doodleQuery, gameQuery])
+  if (doodles.error) throw new Error(doodles.error.message)
+  if (games.error) throw new Error(games.error.message)
+
+  const urls = await signGalleryImages([
+    ...(doodles.data ?? []).map((d) => d.image_path),
+    ...(games.data ?? []).flatMap((g) => g.bathroom_game_turns.map((t) => t.drawing_image_path)),
+  ].filter((p): p is string => Boolean(p)))
+
+  const pieces: GalleryPiece[] = [
+    ...(doodles.data ?? []).map((d) => ({
+      kind: 'doodle' as const,
+      id: d.id,
+      arrivedAt: d.created_at,
+      seen: d.kiosk_seen_at != null,
+      artist: d.signature,
+      rating: d.rating,
+      comment: d.comment,
+      imageUrl: urls.get(d.image_path) ?? null,
+    })),
+    ...(games.data ?? []).map((g) => ({
+      kind: 'game' as const,
+      id: g.id,
+      arrivedAt: g.completed_at ?? '',
+      seen: g.kiosk_seen_at != null,
+      gameType: g.type as GalleryGameType,
+      turns: [...g.bathroom_game_turns]
+        .sort((a, b) => a.turn_index - b.turn_index)
+        .map((t) => ({
+          turnIndex: t.turn_index,
+          artist: t.display_name,
+          section: t.section,
+          text: t.text_content,
+          imageUrl: t.drawing_image_path ? urls.get(t.drawing_image_path) ?? null : null,
+        })),
+    })),
+  ]
+  const sorted = pieces.sort((a, b) => a.arrivedAt.localeCompare(b.arrivedAt))
+  return unseenOnly ? sorted : sorted.reverse().slice(0, limit)
+}
+
+const newGalleryArtQuery = () =>
+  queryOptions({
+    queryKey: ['galleryUnseen'],
+    staleTime: GALLERY_REFRESH_MS,
+    refetchInterval: GALLERY_REFRESH_MS,
+    queryFn: () => fetchGalleryPieces({ unseenOnly: true, limit: GALLERY_UNSEEN_BATCH }),
+  })
+
+const galleryWallQuery = () =>
+  queryOptions({
+    queryKey: ['gallery'],
+    staleTime: GALLERY_REFRESH_MS,
+    refetchInterval: GALLERY_REFRESH_MS,
+    queryFn: () => fetchGalleryPieces({ unseenOnly: false, limit: GALLERY_WALL_LIMIT }),
+  })
+
+export const useNewGalleryArt = () => useQuery(newGalleryArtQuery())
+export const useGalleryWall = () => useQuery(galleryWallQuery())
+
+/** Stamps pieces as seen on the kiosk so they stop announcing themselves. */
+export function useMarkGalleryArtSeen() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (pieces: Pick<GalleryPiece, 'kind' | 'id'>[]) => {
+      await ensureSession()
+      const seenAt = new Date().toISOString()
+      const doodleIds = pieces.filter((p) => p.kind === 'doodle').map((p) => p.id)
+      const gameIds = pieces.filter((p) => p.kind === 'game').map((p) => p.id)
+      const [doodles, games] = await Promise.all([
+        doodleIds.length
+          ? supabase.from('bathroom_doodles').update({ kiosk_seen_at: seenAt }).in('id', doodleIds)
+          : null,
+        gameIds.length
+          ? supabase.from('bathroom_games').update({ kiosk_seen_at: seenAt }).in('id', gameIds)
+          : null,
+      ])
+      if (doodles?.error) throw new Error(doodles.error.message)
+      if (games?.error) throw new Error(games.error.message)
+    },
+    onMutate: async (pieces) => {
+      const seen = new Set(pieces.map((p) => `${p.kind}:${p.id}`))
+      const isSeen = (p: GalleryPiece) => seen.has(`${p.kind}:${p.id}`)
+      const rollbacks = await Promise.all([
+        optimistic<GalleryPiece[]>(queryClient, ['galleryUnseen'], (old) => old.filter((p) => !isSeen(p))),
+        optimistic<GalleryPiece[]>(queryClient, ['gallery'], (old) =>
+          old.map((p) => (isSeen(p) ? { ...p, seen: true } : p)),
+        ),
+      ])
+      return () => rollbacks.forEach((undo) => undo())
+    },
+    onError: (_err, _pieces, rollback) => rollback?.(),
+    onSettled: () => refetch(queryClient, 'galleryUnseen', 'gallery'),
   })
 }

@@ -71,6 +71,19 @@
   box-shadow: 0 0 0 1.5px var(--color-ink);
 }
 
+/* Something new behind the tab (unseen bathroom art on More) */
+.newDot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--loovre-gilt);
+  box-shadow: 0 0 0 2px var(--color-ink);
+  pointer-events: none;
+}
+
 /* Sleep / Settings: softer, no tint chip until selected */
 .quiet { color: var(--color-ink-soft); }
 .quiet .iconWell {

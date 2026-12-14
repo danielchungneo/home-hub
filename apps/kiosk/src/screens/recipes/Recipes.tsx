@@ -6,7 +6,7 @@ import { Icon } from '../../components/Icon'
 import { QrCode } from '../../components/QrCode'
 import { SoftKeyboard } from '../../components/SoftKeyboard'
 import { Panel, Rail } from '../../components/primitives'
-import { useDeleteRecipe, useHousehold, useHouseholdSettings, useMealPlan, useRecipes, useUpdateRecipe } from '../../data/hooks'
+import { useDeleteRecipe, useHousehold, useHouseholdSettings, useMealPlan, useRecipes, useUpdateRecipe, useWeeklyDrinks } from '../../data/hooks'
 import { useLive } from '../../data/live'
 import { localDate } from '../../data/mappers'
 import { useClock } from '../../hooks/useClock'
@@ -14,10 +14,11 @@ import { addDays, startOfWeek } from '../../lib/format'
 import { recipeIngestUrl } from '../../lib/recipeIngest'
 import { COURSES, amount, entryRecipe, isQuick, matches, recipeById, timeLabel, totalMin } from '../../lib/recipes'
 import type { Recipe } from '../../lib/types'
+import { DrinksOfWeek } from './DrinksOfWeek'
 import { PulledCard, type Pull } from './PulledCard'
 import s from './Recipes.module.css'
 
-type FilterId = 'all' | 'Breakfast' | 'Dinner' | 'Sweets' | 'quick' | 'fav'
+type FilterId = 'all' | 'Breakfast' | 'Dinner' | 'Sweets' | 'Drinks' | 'quick' | 'fav'
 type ViewId = 'box' | 'grid'
 const VIEW_KEY = 'hub.recipes.view'
 
@@ -26,6 +27,7 @@ const FILTERS: { id: FilterId; label: string; test: (r: Recipe) => boolean }[] =
   { id: 'Breakfast', label: 'Breakfast', test: (r) => r.course === 'Breakfast' },
   { id: 'Dinner', label: 'Dinner', test: (r) => r.course === 'Dinner' },
   { id: 'Sweets', label: 'Sweets', test: (r) => r.course === 'Sweets' },
+  { id: 'Drinks', label: 'Drinks', test: (r) => r.course === 'Drinks' },
   { id: 'quick', label: 'Under 30 min', test: isQuick },
   { id: 'fav', label: 'Favorites', test: (r) => !!r.favorite },
 ]
@@ -68,6 +70,8 @@ export default function Recipes() {
   const to = weekDates[6]!
   const { data: planRows = [] } = useMealPlan(from, to)
   useLive('meal_plan', 'mealPlan')
+  const { data: drinks = [], isLoading: drinksLoading } = useWeeklyDrinks(from)
+  useLive('weekly_drinks', 'weeklyDrinks')
 
   const [view, setView] = useState<ViewId>(readView)
   const [filter, setFilter] = useState<FilterId>('all')
@@ -76,6 +80,7 @@ export default function Recipes() {
   const [pull, setPull] = useState<(Pull & { recipe: Recipe }) | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [showQr, setShowQr] = useState(false)
+  const [showDrinks, setShowDrinks] = useState(false)
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const boxRef = useRef<HTMLElement>(null)
 
@@ -176,6 +181,15 @@ export default function Recipes() {
               </span>
             </button>
           )}
+          <button type="button" className={s.drinks} data-course="Drinks" onClick={() => setShowDrinks(true)}>
+            <span className={s.drinksGlass}><Icon name="glass" size={30} /></span>
+            <span className={s.tonightText}>
+              <span className={s.drinksKicker}>Drinks of the week</span>
+              <span className={s.drinksTitle}>
+                {drinks.length ? drinks.map((d) => d.title).join(' & ') : drinksLoading ? 'Loading…' : 'Not mixed yet'}
+              </span>
+            </span>
+          </button>
           <Rail label="View">
             <IconButton
               variant={view === 'box' ? 'surface' : 'ghost'}
@@ -340,6 +354,17 @@ export default function Recipes() {
           pinProtectsDelete={!!settings?.pinProtectDeletes}
           editUrl={editUrlFor(pull.recipe.id)}
           onClosed={() => setPull(null)}
+        />
+      )}
+
+      {showDrinks && (
+        <DrinksOfWeek
+          weekOf={from}
+          drinks={drinks}
+          loading={drinksLoading}
+          pinProtectsDelete={!!settings?.pinProtectDeletes}
+          onFlash={flash}
+          onClose={() => setShowDrinks(false)}
         />
       )}
 

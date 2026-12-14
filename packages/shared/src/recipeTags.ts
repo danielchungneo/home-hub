@@ -26,6 +26,7 @@ export const RECIPE_MEALS = [
   'Snack',
   'Side',
   'Dessert',
+  'Drink',
 ] as const
 
 export const RECIPE_TIMES = ['Quick', 'Medium', 'Long'] as const
@@ -57,6 +58,11 @@ const TAG_ALIASES: Record<string, RecipeTag> = {
   snack: 'Snack',
   side: 'Side',
   dessert: 'Dessert',
+  drink: 'Drink',
+  drinks: 'Drink',
+  cocktail: 'Drink',
+  mocktail: 'Drink',
+  beverage: 'Drink',
   quick: 'Quick',
   'under 30': 'Quick',
   'under 30 min': 'Quick',

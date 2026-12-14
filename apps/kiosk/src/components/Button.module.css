@@ -37,3 +37,6 @@
 .ghost { background: transparent; color: var(--color-ink); }
 .member { background: var(--member, var(--color-ink)); color: var(--color-on-ink); }
 .success { background: var(--color-success); color: var(--color-on-ink); }
+.gold { background: var(--color-star); color: var(--color-ink); box-shadow: inset 0 -3px 0 var(--color-star-gold); }
+.outline { background: var(--color-surface); color: var(--color-ink); border: 2px solid var(--color-border-strong); }
+.alert { background: var(--color-alert); color: var(--color-on-ink); }

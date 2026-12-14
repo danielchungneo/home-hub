@@ -16,15 +16,21 @@ window.addEventListener('unhandledrejection', (e) => console.error('[hub] unhand
 const root = createRoot(document.getElementById('root')!)
 
 // Dev-only playground: isolated from ScreenId / sidebar / Supabase sign-in.
-// Open http://localhost:5173/dev/blob-avatars while `pnpm dev:kiosk` is running.
+// Open http://localhost:5173/dev/blob-avatars or /dev/new-art while `pnpm dev:kiosk` is running.
 const path = window.location.pathname.replace(/\/+$/, '') || '/'
-if (path === '/dev/blob-avatars') {
-  const BlobAvatars = lazy(() => import('./screens/dev/BlobAvatars'))
+const playgrounds: Record<string, () => Promise<{ default: () => JSX.Element }>> = {
+  '/dev/blob-avatars': () => import('./screens/dev/BlobAvatars'),
+  '/dev/new-art': () => import('./screens/dev/NewArtPreview'),
+  '/dev/drinks': () => import('./screens/dev/DrinksPreview'),
+  '/dev/hunt': () => import('./screens/dev/HuntPreview'),
+}
+if (playgrounds[path]) {
+  const Playground = lazy(playgrounds[path])
   root.render(
     <StrictMode>
       <ErrorBoundary>
         <Suspense fallback={null}>
-          <BlobAvatars />
+          <Playground />
         </Suspense>
       </ErrorBoundary>
     </StrictMode>,

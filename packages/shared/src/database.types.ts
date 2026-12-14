@@ -29,6 +29,7 @@ export type Database = {
           source: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -79,6 +80,7 @@ export type Database = {
           preferred_cardio: string[] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coach_enabled?: boolean
           days_per_week?: number | null
@@ -111,6 +113,219 @@ export type Database = {
           },
         ]
       }
+      bathroom_doodles: {
+        Row: {
+          comment: string | null
+          created_at: string
+          household_id: string
+          id: string
+          image_path: string
+          kiosk_seen_at: string | null
+          rating: number
+          signature: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          household_id?: string
+          id?: string
+          image_path: string
+          kiosk_seen_at?: string | null
+          rating: number
+          signature: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          household_id?: string
+          id?: string
+          image_path?: string
+          kiosk_seen_at?: string | null
+          rating?: number
+          signature?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bathroom_doodles_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bathroom_game_turns: {
+        Row: {
+          contribution_type: string
+          created_at: string
+          display_name: string
+          drawing_image_path: string | null
+          game_id: string
+          guest_id: string
+          id: string
+          idempotency_key: string
+          section: string | null
+          text_content: string | null
+          turn_index: number
+        }
+        ComputedFields: never
+        Insert: {
+          contribution_type: string
+          created_at?: string
+          display_name: string
+          drawing_image_path?: string | null
+          game_id: string
+          guest_id: string
+          id?: string
+          idempotency_key: string
+          section?: string | null
+          text_content?: string | null
+          turn_index: number
+        }
+        Update: {
+          contribution_type?: string
+          created_at?: string
+          display_name?: string
+          drawing_image_path?: string | null
+          game_id?: string
+          guest_id?: string
+          id?: string
+          idempotency_key?: string
+          section?: string | null
+          text_content?: string | null
+          turn_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bathroom_game_turns_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "bathroom_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bathroom_games: {
+        Row: {
+          completed_at: string | null
+          composite_image_path: string | null
+          created_at: string
+          current_turn: number
+          household_id: string
+          id: string
+          kiosk_seen_at: string | null
+          status: string
+          total_turns: number
+          type: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          composite_image_path?: string | null
+          created_at?: string
+          current_turn?: number
+          household_id?: string
+          id?: string
+          kiosk_seen_at?: string | null
+          status?: string
+          total_turns: number
+          type: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          composite_image_path?: string | null
+          created_at?: string
+          current_turn?: number
+          household_id?: string
+          id?: string
+          kiosk_seen_at?: string | null
+          status?: string
+          total_turns?: number
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bathroom_games_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bathroom_guests: {
+        Row: {
+          created_at: string
+          display_name: string
+          household_id: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name: string
+          household_id?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          household_id?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bathroom_guests_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bathroom_turn_reservations: {
+        Row: {
+          expires_at: string
+          game_id: string
+          guest_id: string
+          renewed_at: string
+          reservation_token: string
+          turn_index: number
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at: string
+          game_id: string
+          guest_id: string
+          renewed_at?: string
+          reservation_token?: string
+          turn_index: number
+        }
+        Update: {
+          expires_at?: string
+          game_id?: string
+          guest_id?: string
+          renewed_at?: string
+          reservation_token?: string
+          turn_index?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bathroom_turn_reservations_game_id_fkey"
+            columns: ["game_id"]
+            isOneToOne: false
+            referencedRelation: "bathroom_games"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bounties: {
         Row: {
           claimed_at: string | null
@@ -125,6 +340,7 @@ export type Database = {
           updated_at: string
           week_of: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string | null
           claimed_by?: string | null
@@ -198,6 +414,7 @@ export type Database = {
           sync_token: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_email?: string | null
           color?: Database["public"]["Enums"]["member_color"] | null
@@ -244,6 +461,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "calendar_sources_integration_id_fkey"
+            columns: ["integration_id"]
+            isOneToOne: false
+            referencedRelation: "strava_links"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "calendar_sources_member_id_fkey"
             columns: ["member_id"]
             isOneToOne: false
@@ -259,17 +483,18 @@ export type Database = {
           direction: string | null
           member_id: string
           model: string
-          plan: Json
+          plan: NonNullable<Json>
           signals: Json | null
           swap_reason: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
           direction?: string | null
           member_id: string
           model: string
-          plan: Json
+          plan: NonNullable<Json>
           signals?: Json | null
           swap_reason?: string | null
         }
@@ -279,7 +504,7 @@ export type Database = {
           direction?: string | null
           member_id?: string
           model?: string
-          plan?: Json
+          plan?: NonNullable<Json>
           signals?: Json | null
           swap_reason?: string | null
         }
@@ -289,6 +514,42 @@ export type Database = {
             columns: ["member_id"]
             isOneToOne: false
             referencedRelation: "members"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coaster_claims: {
+        Row: {
+          count: number
+          created_at: string
+          entry_id: string
+          id: string
+          status: string
+          team_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          count: number
+          created_at?: string
+          entry_id: string
+          id?: string
+          status?: string
+          team_name: string
+        }
+        Update: {
+          count?: number
+          created_at?: string
+          entry_id?: string
+          id?: string
+          status?: string
+          team_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coaster_claims_entry_id_fkey"
+            columns: ["entry_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_entries"
             referencedColumns: ["id"]
           },
         ]
@@ -307,6 +568,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           all_day?: boolean
           created_at?: string
@@ -377,6 +639,7 @@ export type Database = {
           updated_at: string
           weather_units: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           household_id?: string
@@ -427,6 +690,7 @@ export type Database = {
       }
       households: {
         Row: {
+          bathroom_art_token: string
           created_at: string
           id: string
           import_token: string
@@ -437,7 +701,9 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
+          bathroom_art_token?: string
           created_at?: string
           id?: string
           import_token?: string
@@ -449,6 +715,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bathroom_art_token?: string
           created_at?: string
           id?: string
           import_token?: string
@@ -461,6 +728,378 @@ export type Database = {
         }
         Relationships: []
       }
+      hunt_checkins: {
+        Row: {
+          at: string
+          player_id: string | null
+          session_id: string
+          step_n: number
+          tag_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          player_id?: string | null
+          session_id: string
+          step_n: number
+          tag_id: string
+        }
+        Update: {
+          at?: string
+          player_id?: string | null
+          session_id?: string
+          step_n?: number
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_checkins_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_session_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hunt_checkins_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hunt_checkins_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_events: {
+        Row: {
+          at: string
+          id: number
+          kind: string
+          player_id: string | null
+          session_id: string
+          step_n: number | null
+          text: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          id?: number
+          kind: string
+          player_id?: string | null
+          session_id: string
+          step_n?: number | null
+          text: string
+        }
+        Update: {
+          at?: string
+          id?: number
+          kind?: string
+          player_id?: string | null
+          session_id?: string
+          step_n?: number | null
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_events_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_session_players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hunt_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_secrets: {
+        Row: {
+          final_code: string
+          hunt_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          final_code: string
+          hunt_id: string
+        }
+        Update: {
+          final_code?: string
+          hunt_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_secrets_hunt_id_fkey"
+            columns: ["hunt_id"]
+            isOneToOne: true
+            referencedRelation: "hunts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_session_players: {
+        Row: {
+          color: string
+          device_token: string
+          id: string
+          joined_at: string
+          name: string
+          session_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color: string
+          device_token: string
+          id?: string
+          joined_at?: string
+          name: string
+          session_id: string
+        }
+        Update: {
+          color?: string
+          device_token?: string
+          id?: string
+          joined_at?: string
+          name?: string
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_session_players_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "hunt_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_sessions: {
+        Row: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+          hunt_elapsed_seconds: number | null
+        }
+        ComputedFields: "hunt_elapsed_seconds"
+        Insert: {
+          created_at?: string
+          hint_level?: number
+          hints_used?: number
+          household_id?: string
+          hunt_id: string
+          id?: string
+          join_token: string
+          paused_at?: string | null
+          paused_total?: string
+          phase?: string | null
+          started_at?: string | null
+          status?: string
+          step?: number
+          stopped_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          hint_level?: number
+          hints_used?: number
+          household_id?: string
+          hunt_id?: string
+          id?: string
+          join_token?: string
+          paused_at?: string | null
+          paused_total?: string
+          phase?: string | null
+          started_at?: string | null
+          status?: string
+          step?: number
+          stopped_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_sessions_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hunt_sessions_hunt_id_fkey"
+            columns: ["hunt_id"]
+            isOneToOne: false
+            referencedRelation: "hunts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_steps: {
+        Row: {
+          beat: string
+          clue: string
+          clue_b: string | null
+          config: NonNullable<Json>
+          diff_hints: NonNullable<Json>
+          hints: NonNullable<Json>
+          hints_b: NonNullable<Json>
+          hunt_id: string
+          kind: string
+          n: number
+          play_hints: NonNullable<Json>
+          short: string
+          title: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          beat?: string
+          clue?: string
+          clue_b?: string | null
+          config?: NonNullable<Json>
+          diff_hints?: NonNullable<Json>
+          hints?: NonNullable<Json>
+          hints_b?: NonNullable<Json>
+          hunt_id: string
+          kind: string
+          n: number
+          play_hints?: NonNullable<Json>
+          short: string
+          title: string
+          type: string
+        }
+        Update: {
+          beat?: string
+          clue?: string
+          clue_b?: string | null
+          config?: NonNullable<Json>
+          diff_hints?: NonNullable<Json>
+          hints?: NonNullable<Json>
+          hints_b?: NonNullable<Json>
+          hunt_id?: string
+          kind?: string
+          n?: number
+          play_hints?: NonNullable<Json>
+          short?: string
+          title?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_steps_hunt_id_fkey"
+            columns: ["hunt_id"]
+            isOneToOne: false
+            referencedRelation: "hunts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hunt_tags: {
+        Row: {
+          hunt_id: string
+          id: string
+          label: string
+          letters4: string
+          phase: string | null
+          step_n: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          hunt_id: string
+          id: string
+          label: string
+          letters4: string
+          phase?: string | null
+          step_n?: number | null
+        }
+        Update: {
+          hunt_id?: string
+          id?: string
+          label?: string
+          letters4?: string
+          phase?: string | null
+          step_n?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunt_tags_hunt_id_fkey"
+            columns: ["hunt_id"]
+            isOneToOne: false
+            referencedRelation: "hunts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "hunt_tags_hunt_id_step_n_fkey"
+            columns: ["hunt_id", "step_n"]
+            isOneToOne: false
+            referencedRelation: "hunt_steps"
+            referencedColumns: ["hunt_id", "n"]
+          },
+        ]
+      }
+      hunts: {
+        Row: {
+          blurb: string
+          content: NonNullable<Json>
+          created_at: string
+          household_id: string
+          id: string
+          no: number
+          slug: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          blurb?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          household_id?: string
+          id?: string
+          no: number
+          slug: string
+          status?: string
+          title: string
+        }
+        Update: {
+          blurb?: string
+          content?: NonNullable<Json>
+          created_at?: string
+          household_id?: string
+          id?: string
+          no?: number
+          slug?: string
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hunts_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       integrations: {
         Row: {
           access_token: string | null
@@ -469,11 +1108,12 @@ export type Database = {
           expires_at: string | null
           household_id: string
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           provider: string
           refresh_token: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           access_token?: string | null
           account_key: string
@@ -481,7 +1121,7 @@ export type Database = {
           expires_at?: string | null
           household_id: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           provider: string
           refresh_token?: string | null
           updated_at?: string
@@ -493,7 +1133,7 @@ export type Database = {
           expires_at?: string | null
           household_id?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           provider?: string
           refresh_token?: string | null
           updated_at?: string
@@ -515,19 +1155,20 @@ export type Database = {
           error: string | null
           household_id: string
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           speaker_id: string | null
           status: Database["public"]["Enums"]["jukebox_command_status"]
           type: Database["public"]["Enums"]["jukebox_command_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
           error?: string | null
           household_id?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           speaker_id?: string | null
           status?: Database["public"]["Enums"]["jukebox_command_status"]
           type: Database["public"]["Enums"]["jukebox_command_type"]
@@ -539,7 +1180,7 @@ export type Database = {
           error?: string | null
           household_id?: string
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           speaker_id?: string | null
           status?: Database["public"]["Enums"]["jukebox_command_status"]
           type?: Database["public"]["Enums"]["jukebox_command_type"]
@@ -580,6 +1221,7 @@ export type Database = {
           updated_at: string
           uri: string
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           album_title?: string | null
@@ -644,6 +1286,7 @@ export type Database = {
           subtitle: string | null
           title: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           added_by?: string | null
@@ -690,22 +1333,23 @@ export type Database = {
           duration_ms: number
           household_id: string
           is_playing: boolean
-          now_playing: Json
+          now_playing: NonNullable<Json>
           progress_ms: number
-          recent: Json
+          recent: NonNullable<Json>
           repeat: string
           shuffle: boolean
           speaker_id: string | null
           updated_at: string
           volume: number
         }
+        ComputedFields: never
         Insert: {
           duration_ms?: number
           household_id: string
           is_playing?: boolean
-          now_playing?: Json
+          now_playing?: NonNullable<Json>
           progress_ms?: number
-          recent?: Json
+          recent?: NonNullable<Json>
           repeat?: string
           shuffle?: boolean
           speaker_id?: string | null
@@ -716,9 +1360,9 @@ export type Database = {
           duration_ms?: number
           household_id?: string
           is_playing?: boolean
-          now_playing?: Json
+          now_playing?: NonNullable<Json>
           progress_ms?: number
-          recent?: Json
+          recent?: NonNullable<Json>
           repeat?: string
           shuffle?: boolean
           speaker_id?: string | null
@@ -742,6 +1386,49 @@ export type Database = {
           },
         ]
       }
+      leaderboard_entries: {
+        Row: {
+          finished_at: string
+          hunt_id: string
+          id: string
+          seconds: number
+          session_id: string
+          team_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          finished_at: string
+          hunt_id: string
+          id?: string
+          seconds: number
+          session_id: string
+          team_name: string
+        }
+        Update: {
+          finished_at?: string
+          hunt_id?: string
+          id?: string
+          seconds?: number
+          session_id?: string
+          team_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leaderboard_entries_hunt_id_fkey"
+            columns: ["hunt_id"]
+            isOneToOne: false
+            referencedRelation: "hunts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leaderboard_entries_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "hunt_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       list_items: {
         Row: {
           assignee_id: string | null
@@ -756,6 +1443,7 @@ export type Database = {
           text: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           category?: string | null
@@ -816,6 +1504,7 @@ export type Database = {
           revoked_at: string | null
           token: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -862,6 +1551,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: Database["public"]["Enums"]["member_color"]
           created_at?: string
@@ -901,6 +1591,7 @@ export type Database = {
           member_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           household_id?: string
@@ -953,6 +1644,7 @@ export type Database = {
           title: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           calendar_id: string
           created_at?: string
@@ -1016,6 +1708,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           avatar?: string | null
@@ -1069,6 +1762,7 @@ export type Database = {
           reason: string
           redemption_id: string | null
         }
+        ComputedFields: never
         Insert: {
           completion_id?: string | null
           created_at?: string
@@ -1128,6 +1822,7 @@ export type Database = {
           kind: Database["public"]["Enums"]["profile_kind"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           household_id: string
@@ -1162,15 +1857,16 @@ export type Database = {
           icon: string
           id: string
           image_path: string | null
-          ingredients: Json
+          ingredients: NonNullable<Json>
           prep_min: number
           servings: number
           source_url: string | null
-          steps: Json
+          steps: NonNullable<Json>
           tags: string[]
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: Database["public"]["Enums"]["member_color"]
           cook_min?: number
@@ -1180,11 +1876,11 @@ export type Database = {
           icon?: string
           id?: string
           image_path?: string | null
-          ingredients?: Json
+          ingredients?: NonNullable<Json>
           prep_min?: number
           servings?: number
           source_url?: string | null
-          steps?: Json
+          steps?: NonNullable<Json>
           tags?: string[]
           title: string
           updated_at?: string
@@ -1198,11 +1894,11 @@ export type Database = {
           icon?: string
           id?: string
           image_path?: string | null
-          ingredients?: Json
+          ingredients?: NonNullable<Json>
           prep_min?: number
           servings?: number
           source_url?: string | null
-          steps?: Json
+          steps?: NonNullable<Json>
           tags?: string[]
           title?: string
           updated_at?: string
@@ -1228,6 +1924,7 @@ export type Database = {
           starts_on: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -1278,6 +1975,7 @@ export type Database = {
           status: Database["public"]["Enums"]["redemption_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           cost: number
           created_at?: string
@@ -1348,6 +2046,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           aisle: string
@@ -1402,6 +2101,7 @@ export type Database = {
           sort_order: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           available?: boolean
           cast_host?: string | null
@@ -1456,6 +2156,7 @@ export type Database = {
           task_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           approved_by?: string | null
           completed_at?: string
@@ -1533,6 +2234,7 @@ export type Database = {
           updated_at: string
           uses: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1598,6 +2300,7 @@ export type Database = {
           updated_at: string
           week_of: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           bounty_id?: string | null
@@ -1675,6 +2378,61 @@ export type Database = {
           },
         ]
       }
+      weekly_drinks: {
+        Row: {
+          created_at: string
+          drink: NonNullable<Json>
+          household_id: string
+          id: string
+          kind: string
+          model: string
+          recipe_id: string | null
+          updated_at: string
+          verdict: string | null
+          week_of: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          drink: NonNullable<Json>
+          household_id: string
+          id?: string
+          kind: string
+          model: string
+          recipe_id?: string | null
+          updated_at?: string
+          verdict?: string | null
+          week_of: string
+        }
+        Update: {
+          created_at?: string
+          drink?: NonNullable<Json>
+          household_id?: string
+          id?: string
+          kind?: string
+          model?: string
+          recipe_id?: string | null
+          updated_at?: string
+          verdict?: string | null
+          week_of?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weekly_drinks_household_id_fkey"
+            columns: ["household_id"]
+            isOneToOne: false
+            referencedRelation: "households"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "weekly_drinks_recipe_id_fkey"
+            columns: ["recipe_id"]
+            isOneToOne: false
+            referencedRelation: "recipes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wishlist: {
         Row: {
           created_at: string
@@ -1683,6 +2441,7 @@ export type Database = {
           reward_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           household_id?: string
@@ -1729,6 +2488,7 @@ export type Database = {
           household_id: string | null
           member_id: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "points_ledger_household_id_fkey"
@@ -1755,6 +2515,23 @@ export type Database = {
           linked_at: string | null
           member_id: string | null
         }
+        ComputedFields: never
+        Insert: {
+          athlete_id?: string | null
+          athlete_name?: never
+          household_id?: string | null
+          id?: string | null
+          linked_at?: string | null
+          member_id?: never
+        }
+        Update: {
+          athlete_id?: string | null
+          athlete_name?: never
+          household_id?: string | null
+          id?: string | null
+          linked_at?: string | null
+          member_id?: never
+        }
         Relationships: [
           {
             foreignKeyName: "integrations_v2_household_id_fkey"
@@ -1763,18 +2540,75 @@ export type Database = {
             referencedRelation: "households"
             referencedColumns: ["id"]
           },
-          {
-            foreignKeyName: "members_household_id_fkey"
-            columns: ["member_id"]
-            isOneToOne: false
-            referencedRelation: "members"
-            referencedColumns: ["id"]
-          },
         ]
       }
     }
     Functions: {
-      claim_member: { Args: { p_member: string; p_pin?: string }; Returns: undefined }
+      _hunt_advance: {
+        Args: { p_kind: string; p_player_id: string; p_session_id: string }
+        Returns: undefined
+      }
+      _hunt_bump_hint: {
+        Args: { p_peek: boolean; p_session_id: string }
+        Returns: undefined
+      }
+      _hunt_kiosk_session: {
+        Args: { p_session_id: string }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      _hunt_log: {
+        Args: {
+          p_kind: string
+          p_player_id?: string
+          p_session_id: string
+          p_step: number
+          p_text: string
+        }
+        Returns: undefined
+      }
+      _hunt_log_text: {
+        Args: { p_hunt_id: string; p_key: string; p_step: number }
+        Returns: string
+      }
+      _hunt_phone_payload: {
+        Args: { p_player_id: string; p_session_id: string }
+        Returns: Json
+      }
+      _hunt_rank: { Args: { p_entry_id: string }; Returns: Json }
+      _hunt_set_phase: {
+        Args: { p_phase: string; p_player_id: string; p_session_id: string }
+        Returns: undefined
+      }
+      claim_member: {
+        Args: { p_member: string; p_pin?: string }
+        Returns: undefined
+      }
+      cleanup_jukebox_commands: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       complete_plan_part: {
         Args: { p_feel?: string; p_member: string; p_part: string }
         Returns: {
@@ -1798,32 +2632,222 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      join_household: { Args: { p_code: string }; Returns: string }
-      upsert_coach_plan_part: {
-        Args: {
-          p_date: string
-          p_fragment: Json
-          p_member: string
-          p_model?: string
-          p_part: string
-        }
+      current_household_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      current_profile_kind: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["profile_kind"]
+      }
+      dislike_weekly_drink: { Args: { p_id: string }; Returns: undefined }
+      ensure_weekly_reward_deals: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      hunt_begin: {
+        Args: { p_session_id: string }
         Returns: {
-          created_at: string | null
-          date: string
-          direction: string | null
-          member_id: string
-          model: string | null
-          plan: Json
-          signals: Json | null
-          swap_reason: string | null
-          updated_at: string | null
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
         }
         SetofOptions: {
           from: "*"
-          to: "coach_plans"
+          to: "hunt_sessions"
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      hunt_checkin: {
+        Args: { p_device_token: string; p_letters?: string; p_tag_id?: string }
+        Returns: Json
+      }
+      hunt_create_lobby: {
+        Args: { p_hunt_id: string }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hunt_elapsed_seconds: {
+        Args: {
+          s: Omit<
+            Database["public"]["Tables"]["hunt_sessions"]["Row"],
+            Database["public"]["Tables"]["hunt_sessions"]["ComputedFields"]
+          >
+        }
+        Returns: number
+      }
+      hunt_end: {
+        Args: { p_session_id: string }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hunt_initial_phase: { Args: { p_type: string }; Returns: string }
+      hunt_join: {
+        Args: {
+          p_color: string
+          p_device_token?: string
+          p_join_token: string
+          p_name: string
+        }
+        Returns: Json
+      }
+      hunt_next_hint: {
+        Args: { p_phase?: string; p_session_id: string; p_step: number }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hunt_pause: {
+        Args: { p_session_id: string }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hunt_phone_hint: {
+        Args: {
+          p_device_token: string
+          p_peek?: boolean
+          p_phase?: string
+          p_step: number
+        }
+        Returns: Json
+      }
+      hunt_phone_state: {
+        Args: { p_device_token?: string; p_join_token?: string }
+        Returns: Json
+      }
+      hunt_puzzle_solved: {
+        Args: { p_device_token: string; p_phase?: string; p_step: number }
+        Returns: Json
+      }
+      hunt_resume: {
+        Args: { p_session_id: string }
+        Returns: {
+          created_at: string
+          hint_level: number
+          hints_used: number
+          household_id: string
+          hunt_id: string
+          id: string
+          join_token: string
+          paused_at: string | null
+          paused_total: string
+          phase: string | null
+          started_at: string | null
+          status: string
+          step: number
+          stopped_at: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "hunt_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      hunt_save_result: {
+        Args: { p_coasters?: number; p_session_id: string; p_team_name: string }
+        Returns: Json
+      }
+      hunt_submit_code: {
+        Args: { p_code: string; p_entered_at?: string; p_session_id: string }
+        Returns: Json
       }
       import_strava_activity: {
         Args: {
@@ -1856,15 +2880,44 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      current_household_id: { Args: never; Returns: string }
-      current_profile_kind: {
-        Args: never
-        Returns: Database["public"]["Enums"]["profile_kind"]
+      invoke_calendar_sync: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
-      ensure_weekly_reward_deals: { Args: never; Returns: undefined }
-      invoke_calendar_sync: { Args: never; Returns: number }
-      invoke_coach_daily: { Args: never; Returns: number }
+      invoke_coach_daily: { Args: Record<PropertyKey, never>; Returns: number }
+      invoke_weekly_drinks: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      join_household: { Args: { p_code: string }; Returns: string }
+      save_weekly_drink: { Args: { p_id: string }; Returns: string }
+      server_now: { Args: Record<PropertyKey, never>; Returns: string }
       set_parent_pin: { Args: { pin: string }; Returns: undefined }
+      upsert_coach_plan_part: {
+        Args: {
+          p_date: string
+          p_fragment: Json
+          p_member: string
+          p_model?: string
+          p_part: string
+        }
+        Returns: {
+          created_at: string
+          date: string
+          direction: string | null
+          member_id: string
+          model: string
+          plan: NonNullable<Json>
+          signals: Json | null
+          swap_reason: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "coach_plans"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       verify_parent_pin: { Args: { pin: string }; Returns: boolean }
     }
     Enums: {

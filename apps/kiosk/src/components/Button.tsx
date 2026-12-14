@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
 import s from './Button.module.css'
 
-type Variant = 'primary' | 'secondary' | 'surface' | 'rail' | 'ghost' | 'member' | 'success'
+type Variant = 'primary' | 'secondary' | 'surface' | 'rail' | 'ghost' | 'member' | 'success' | 'gold' | 'outline' | 'alert'
 type Size = 'md' | 'lg' | 'xl'
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -25,6 +25,9 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
  * - ghost: no fill (sidebar-style, inside rails)
  * - member: filled with the nearest data-color member color
  * - success: moss fill (Next step, Done)
+ * - gold: star-gold fill with dark ink (house hunts: Start, Begin, Enter, hints)
+ * - outline: surface fill with a strong border, the quiet partner of gold
+ * - alert: destructive confirm (End hunt)
  */
 export function Button({
   variant = 'primary', size = 'md', pill, icon, iconRight, block, className, children, type = 'button', ...rest

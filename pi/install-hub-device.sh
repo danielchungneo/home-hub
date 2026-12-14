@@ -33,6 +33,13 @@ src() {
 mkdir -p "$TOOLS"
 install -m 755 "$(src restart-wifi.sh)" "$TOOLS/restart-wifi.sh"
 install -m 755 "$(src hub-device.py)" "$TOOLS/hub-device.py"
+# Soft browser restart for the blank-tab / freeze watchdog (optional until harden/setup copies it).
+if [ -f "$SCRIPT_DIR/restart-kiosk.sh" ]; then
+  install -m 755 "$SCRIPT_DIR/restart-kiosk.sh" "$TOOLS/restart-kiosk.sh"
+elif [ -f /tmp/restart-kiosk.sh ]; then
+  install -m 755 /tmp/restart-kiosk.sh "$TOOLS/restart-kiosk.sh"
+fi
+
 
 # Sudoers: only this script, NOPASSWD.
 SUDOERS_SRC="$(src hub-device.sudoers)"

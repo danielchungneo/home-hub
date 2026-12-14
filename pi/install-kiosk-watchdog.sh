@@ -14,11 +14,22 @@ elif [ -f /tmp/ensure-hub-ready.sh ]; then
 fi
 
 if [ -f "$SCRIPT_DIR/kiosk-watchdog.py" ]; then
-  install -m 644 "$SCRIPT_DIR/kiosk-watchdog.py" "$TOOLS/kiosk-watchdog.py"
+  install -m 755 "$SCRIPT_DIR/kiosk-watchdog.py" "$TOOLS/kiosk-watchdog.py"
 elif [ -f /tmp/kiosk-watchdog.py ]; then
-  install -m 644 /tmp/kiosk-watchdog.py "$TOOLS/kiosk-watchdog.py"
+  install -m 755 /tmp/kiosk-watchdog.py "$TOOLS/kiosk-watchdog.py"
 fi
-chmod +x "$TOOLS/kiosk-watchdog.py" 2>/dev/null || true
+
+if [ -f "$SCRIPT_DIR/restart-kiosk.sh" ]; then
+  install -m 755 "$SCRIPT_DIR/restart-kiosk.sh" "$TOOLS/restart-kiosk.sh"
+elif [ -f /tmp/restart-kiosk.sh ]; then
+  install -m 755 /tmp/restart-kiosk.sh "$TOOLS/restart-kiosk.sh"
+fi
+
+if [ -f "$SCRIPT_DIR/kiosk-chromium-flags.txt" ]; then
+  install -m 644 "$SCRIPT_DIR/kiosk-chromium-flags.txt" "$TOOLS/kiosk-chromium-flags.txt"
+elif [ -f /tmp/kiosk-chromium-flags.txt ]; then
+  install -m 644 /tmp/kiosk-chromium-flags.txt "$TOOLS/kiosk-chromium-flags.txt"
+fi
 
 if [ ! -x "$TOOLS/venv/bin/python" ]; then
   python3 -m venv "$TOOLS/venv"
@@ -30,7 +41,6 @@ if apt-cache policy chromium 2>/dev/null | grep -q 'Candidate: [0-9]'; then
 else
   CHROMIUM=chromium-browser
 fi
-# Prefer the binary that is already on PATH.
 if command -v chromium >/dev/null 2>&1; then
   CHROMIUM=chromium
 elif command -v chromium-browser >/dev/null 2>&1; then
@@ -38,33 +48,19 @@ elif command -v chromium-browser >/dev/null 2>&1; then
 fi
 
 PROFILE="$HOME/.bash_profile"
-python3 - "$CHROMIUM" <<'PY'
-from pathlib import Path
-import sys
-
-chromium = sys.argv[1]
-path = Path.home() / ".bash_profile"
-text = path.read_text() if path.exists() else ""
-start = text.find("# Chung Family Hub kiosk")
-if start < 0:
-    start = text.find('if [ "$(tty)" = "/dev/tty1" ]')
-prefix = (text[:start].rstrip() + "\n\n") if start >= 0 else (text.rstrip() + "\n\n" if text.strip() else "")
-block = f'''# Chung Family Hub kiosk: autologin on tty1 starts the browser (restart: sudo systemctl restart getty@tty1).
-if [ "$(tty)" = "/dev/tty1" ]; then
-  # chmod hub (Windows scp leaves 700) and wait until Caddy serves real JS, not HTML fallback.
-  [ -x "$HOME/hub-kiosk-tools/ensure-hub-ready.sh" ] && "$HOME/hub-kiosk-tools/ensure-hub-ready.sh"
-  # Reload via CDP if Chromium opens a blank #root (common after cold boot).
-  nohup "$HOME/hub-kiosk-tools/venv/bin/python" "$HOME/hub-kiosk-tools/kiosk-watchdog.py" \\
-    >/tmp/hub-kiosk-watchdog.log 2>&1 &
-  disown || true
-  exec cage -- /usr/bin/{chromium} --kiosk --ozone-platform=wayland --password-store=basic \\
-    --noerrdialogs --disable-infobars --disable-session-crashed-bubble \\
-    --no-first-run --remote-debugging-port=9222 --disk-cache-size=1 http://127.0.0.1/
+if [ ! -f "$PROFILE" ]; then
+  echo '[ -f "$HOME/.profile" ] && . "$HOME/.profile"' >"$PROFILE"
 fi
-'''
-path.write_text(prefix + block)
-print("Updated", path)
-PY
+
+FLAGS="$TOOLS/kiosk-chromium-flags.txt"
+if [ -f "$SCRIPT_DIR/lib/write-kiosk-profile.py" ]; then
+  python3 "$SCRIPT_DIR/lib/write-kiosk-profile.py" "$PROFILE" "$CHROMIUM" "$FLAGS"
+elif [ -f /tmp/write-kiosk-profile.py ]; then
+  python3 /tmp/write-kiosk-profile.py "$PROFILE" "$CHROMIUM" "$FLAGS"
+else
+  echo "Missing write-kiosk-profile.py" >&2
+  exit 1
+fi
 
 echo "Readiness helper + watchdog installed."
-echo "Restart the kiosk with: sudo systemctl restart getty@tty1"
+echo "Restart the kiosk with: sudo ~/hub-kiosk-tools/restart-kiosk.sh"

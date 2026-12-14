@@ -223,7 +223,7 @@ export function PulledCard({
                   <>
                     <span className={s.planLine}>{planned.length ? `On the meal plan: ${planned.join(', ')}` : 'Not on this week’s meal plan yet'}</span>
                     <Button variant="secondary" size="lg" pill onClick={() => onAddToPlan(r)}>Add to meal plan</Button>
-                    <Button size="lg" pill icon="play" onClick={() => { onClosed(); cook(r.id) }}>Start cooking</Button>
+                    <Button size="lg" pill icon="play" onClick={() => { onClosed(); cook(r.id, serv) }}>Start cooking</Button>
                   </>
                 )}
               </div>

@@ -36,7 +36,7 @@ type Extracted = {
   thin: boolean
 }
 
-const RECIPE_MEALS = ["Breakfast", "Lunch", "Dinner", "Snack", "Side", "Dessert"] as const
+const RECIPE_MEALS = ["Breakfast", "Lunch", "Dinner", "Snack", "Side", "Dessert", "Drink"] as const
 const RECIPE_TIMES = ["Quick", "Medium", "Long"] as const
 const RECIPE_CUISINES = [
   "American", "Mexican", "Italian", "Chinese", "Japanese", "Korean", "Thai", "Indian",
@@ -317,11 +317,11 @@ Rules:
 - Omit timerMin only when the step has no time element.
 - For each step, set uses to the exact ingredient name strings from the ingredients list that this step uses. Leave uses empty only when the step truly uses none.
 - tags MUST be chosen only from this fixed list (do not invent new tags):
-  meals: Breakfast, Lunch, Dinner, Snack, Side, Dessert
+  meals: Breakfast, Lunch, Dinner, Snack, Side, Dessert, Drink (cocktails, mocktails, smoothies, coffee drinks)
   time: Quick (≤30 min total), Medium (31–60), Long (>60)
   cuisine/nationality: American, Mexican, Italian, Chinese, Japanese, Korean, Thai, Indian, Mediterranean, Middle Eastern, French, Greek, Vietnamese, Caribbean, British, Other
 - Include 1–2 meal tags, exactly one time tag matching prepMin+cookMin, and 1 cuisine tag when clear (else Other or omit).
-- icon should be one of: pot, bowl, bread, leaf, flame, fish, egg, mug, cart.
+- icon should be one of: pot, bowl, bread, leaf, flame, fish, egg, mug, glass, cart.
 - Prefer the provided schema.org Recipe JSON when present.
 - When photos/screenshots are provided, read all visible recipe text (printed, handwritten, or UI overlays). Multiple images are pages/parts of the same recipe — merge them in order.
 - Ignore non-recipe chrome (ads, nav, likes, watermarks) unless it is part of the recipe.

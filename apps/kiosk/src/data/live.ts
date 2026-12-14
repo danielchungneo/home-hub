@@ -23,11 +23,16 @@ type LiveTable =
   | 'recipes'
   | 'meal_plan'
   | 'meal_calendars'
+  | 'weekly_drinks'
   | 'members'
   | 'household_settings'
   | 'athlete_profiles'
   | 'activities'
   | 'coach_plans'
+  | 'hunt_sessions'
+  | 'hunt_session_players'
+  | 'bathroom_doodles'
+  | 'bathroom_games'
 
 let channelCount = 0
 

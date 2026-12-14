@@ -172,6 +172,31 @@
   --idle-moon: #E8EEF5;
   --idle-star: var(--color-frost);
   --idle-stamp: var(--color-surface); /* solid plate so stamps read over the busy stage */
+
+  /* ---------- Bathroom art: the Loo-vre (matches the phone gallery) ---------- */
+  --loovre-wall: #241F1C;          /* museum wall behind the new-art popup */
+  --loovre-spot: #3A322B;          /* picture-light pool on the wall above the frame */
+  --loovre-gilt: #C9A24A;          /* frame, rating, small gilt type */
+  --loovre-gilt-deep: #7A5C24;     /* frame shadow side and outer edge */
+  --loovre-gilt-shine: #EAD7A0;    /* frame highlight, headline */
+  --loovre-mat: #EFE6D6;           /* mat board around the art */
+  --loovre-canvas: #F7F2EA;        /* behind a drawing while it loads */
+  --loovre-plaque: #312B26;        /* wall label */
+  --loovre-ink: #EFE6D6;           /* text on wall and plaque */
+  --loovre-ink-2: #B8AC9A;         /* secondary text on wall and plaque (≥ 4.5:1) */
+  --loovre-ink-dark: #1C1916;      /* text on gilt buttons and inside the mat */
+
+  /* ---------- Games: house hunts (Moose, coasters, alerts) ---------- */
+  --color-alert-ink: #8F3D28;      /* error text on --color-alert-tint (≥ 4.5:1) */
+  --color-alert-tint: #F6E2DB;     /* wrong code, empty name, offline pill */
+  --moose-fur: #C9A77C;
+  --moose-ear: var(--clay);
+  --moose-muzzle: #EBD8BC;
+  --moose-eye-shine: var(--color-paper);
+  --moose-collar: var(--honey);
+  --coaster-wood: var(--moose-fur);
+  --coaster-edge: var(--sand);
+  --coaster-ink: #5E3F2C;          /* engraving on the wood coaster preview */
 }
 
 /*
@@ -192,7 +217,8 @@
 [data-color='rose']  { --member: var(--rose);  --member-tint: var(--rose-tint); }
 [data-color='slate'] { --member: var(--slate); --member-tint: var(--slate-tint); }
 
-/* Recipe courses reuse the member palette: Breakfast honey, Dinner clay, Sweets plum. */
+/* Recipe courses reuse the member palette: Breakfast honey, Dinner clay, Sweets plum, Drinks ocean. */
 [data-course='Breakfast'] { --member: var(--honey); --member-tint: var(--honey-tint); }
 [data-course='Dinner']    { --member: var(--clay);  --member-tint: var(--clay-tint); }
 [data-course='Sweets']    { --member: var(--plum);  --member-tint: var(--plum-tint); }
+[data-course='Drinks']    { --member: var(--ocean); --member-tint: var(--ocean-tint); }

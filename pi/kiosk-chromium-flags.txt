@@ -1,0 +1,18 @@
+# Chromium flags for the 1 GB Pi 3 B+ kiosk (one flag per line, # comments ok).
+# Sourced into ~/.bash_profile by setup / harden scripts — do not exec this file.
+--kiosk
+--ozone-platform=wayland
+--password-store=basic
+--noerrdialogs
+--disable-infobars
+--disable-session-crashed-bubble
+--no-first-run
+--remote-debugging-port=9222
+--disk-cache-size=1
+--enable-low-end-device-mode
+--renderer-process-limit=2
+--disable-extensions
+--disable-background-networking
+--disable-sync
+--disable-features=Translate,BackForwardCache,MediaRouter,InterestFeedContentSuggestions,OptimizationHints,PaintHolding
+--js-flags=--max-old-space-size=192

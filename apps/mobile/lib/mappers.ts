@@ -263,6 +263,7 @@ const PHOTO_PALETTE: Record<MemberColor, FoodPhoto['palette']> = {
 };
 
 export function courseFromTags(tags: string[]): Course {
+  if (tags.includes('Drink')) return 'Drinks';
   if (tags.includes('Dessert') || tags.includes('Sweets')) return 'Sweets';
   if (tags.includes('Breakfast')) return 'Breakfast';
   return 'Dinner';
@@ -271,7 +272,7 @@ export function courseFromTags(tags: string[]): Course {
 export const toRecipe = (r: Row<'recipes'>, imageUrl?: string | null): Recipe => {
   const tags = normalizeRecipeTags(r.tags, { prepMin: r.prep_min, cookMin: r.cook_min });
   const row = r as Row<'recipes'> & { course?: Course | null; source?: string | null };
-  const course = row.course && ['Breakfast', 'Dinner', 'Sweets'].includes(row.course) ? row.course : courseFromTags(tags);
+  const course = row.course && ['Breakfast', 'Dinner', 'Sweets', 'Drinks'].includes(row.course) ? row.course : courseFromTags(tags);
   return {
     id: r.id,
     title: r.title,

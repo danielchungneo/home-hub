@@ -13,6 +13,8 @@
     "dev:recipe-ingest": "pnpm --filter @hub/recipe-ingest dev",
     "build:recipe-ingest": "pnpm --filter @hub/recipe-ingest build",
     "deploy:recipe-ingest": "pnpm build:recipe-ingest && supabase functions deploy recipe-ingest --no-verify-jwt",
+    "deploy:bathroom-art": "supabase functions deploy bathroom-art --no-verify-jwt",
+    "deploy:bathroom-games": "supabase functions deploy bathroom-games --no-verify-jwt",
     "dev:list-shop": "pnpm --filter @hub/list-shop dev",
     "build:list-shop": "pnpm --filter @hub/list-shop build",
     "deploy:pi": "powershell -ExecutionPolicy Bypass -File pi/deploy.ps1",

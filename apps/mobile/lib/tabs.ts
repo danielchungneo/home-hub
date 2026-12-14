@@ -10,6 +10,9 @@ export const TAB_COLOR: Record<ScreenId, ThemeColorToken> = {
   recipes: 'plum',
   lists: 'ocean',
   jukebox: 'berry',
+  games: 'sand',
+  gallery: 'honey',
+  more: 'sand',
   profiles: 'rose',
   settings: 'slate',
 };

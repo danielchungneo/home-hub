@@ -61,7 +61,7 @@ export default function RecipesScreen() {
     <Screen title="Recipes" eyebrow={`${list.length} in the box`} tab="clay" back onRefresh={() => recipesQ.refetch()}>
       <TextField value={query} onChangeText={setQuery} placeholder="Search recipes" returnKeyType="search" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.rail}>
-        {(['All', 'Breakfast', 'Dinner', 'Sweets', 'Favorites', 'Quick'] as Filter[]).map((f) => (
+        {(['All', 'Breakfast', 'Dinner', 'Sweets', 'Drinks', 'Favorites', 'Quick'] as Filter[]).map((f) => (
           <Chip key={f} label={f} selected={filter === f} onPress={() => setFilter(f)} />
         ))}
       </ScrollView>

@@ -7,7 +7,7 @@ import type { MemberColor } from './colors'
 
 export type ScreenId =
   | 'calendar' | 'tasks' | 'rewards' | 'workout' | 'meals' | 'recipes'
-  | 'lists' | 'jukebox' | 'profiles' | 'settings'
+  | 'lists' | 'jukebox' | 'games' | 'gallery' | 'more' | 'profiles' | 'settings'
 
 // ---------- Workout coach (see docs/WORKOUT_COACH.md) ----------
 
@@ -262,7 +262,7 @@ export interface RecipeStep {
   uses?: string[]
 }
 
-export type Course = 'Breakfast' | 'Dinner' | 'Sweets'
+export type Course = 'Breakfast' | 'Dinner' | 'Sweets' | 'Drinks'
 
 /** Recipe photo. `url` is the resized image in Supabase Storage; `palette` draws a placeholder plate until then. */
 export interface FoodPhoto {
@@ -294,6 +294,29 @@ export interface Recipe<I extends string = string> {
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
 export type MealEntry = { recipeId: string } | { text: string } | null
+
+export type DrinkKind = 'cocktail' | 'mocktail'
+export type DrinkGlass = 'coupe' | 'rocks' | 'highball' | 'wine' | 'mug'
+
+/** This week's cocktail or mocktail, mixed by the `drinks` edge function (`weekly_drinks`). */
+export interface WeeklyDrink {
+  id: string
+  /** Sunday that starts the week (yyyy-mm-dd). */
+  weekOf: string
+  kind: DrinkKind
+  title: string
+  blurb: string
+  glass: DrinkGlass
+  /** The finished drink's color (#RRGGBB). Content, like a photo palette. */
+  color?: string
+  servings: number
+  prepMin: number
+  ingredients: Ingredient[]
+  steps: RecipeStep[]
+  verdict: 'liked' | 'disliked' | null
+  /** Set while the drink is saved in the recipe box. */
+  recipeId: string | null
+}
 
 /** Kiosk sleep / PIN / weather preferences (one row per household). */
 export interface HouseholdSettings {

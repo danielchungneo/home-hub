@@ -15,6 +15,31 @@
 }
 .tonightTitle { font-size: var(--text-md); font-weight: var(--weight-heavy); }
 
+/* Drinks of the week: same pill as Cooking tonight, with a glass instead of a photo. */
+.drinks {
+  height: 64px;
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: 0 22px 0 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+.drinks:active { transform: scale(0.98); }
+.drinksGlass {
+  width: 48px; height: 48px; flex: none;
+  display: grid; place-items: center;
+  border-radius: 24px;
+  background: var(--member-tint); color: var(--member);
+}
+.drinksKicker {
+  font-size: var(--text-xs); font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-label); color: var(--member);
+}
+.drinksTitle {
+  max-width: 300px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--text-md); font-weight: var(--weight-heavy);
+}
+
 /* ---------- Quick filters + search (one 64px row) ---------- */
 .toolbar { height: 64px; flex: none; display: flex; align-items: center; gap: 14px; }
 .filters {
@@ -37,6 +62,7 @@
 .filter[data-filter='Breakfast'] { --dot: var(--honey); }
 .filter[data-filter='Dinner'] { --dot: var(--clay); }
 .filter[data-filter='Sweets'] { --dot: var(--plum); }
+.filter[data-filter='Drinks'] { --dot: var(--ocean); }
 .filter[data-filter='quick'] { --dot: var(--fjord); }
 .filter[data-filter='fav'] { --dot: var(--color-peach); }
 .count { font-size: 14px; font-weight: var(--weight-heavy); opacity: 0.65; }
