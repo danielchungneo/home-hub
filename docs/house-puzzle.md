@@ -50,9 +50,9 @@ Moose stole the Golden Bone and left seven clues. About 35 minutes.
 | # | Step | Type | Phases | Tag |
 |---|---|---|---|---|
 | 1 | Where dinner waits | `riddle` | — | Food bowl |
-| 2 | Slide the scroll out | `slide` (sliding blocks, BFS solver for hints + walkthrough) | — | — |
-| 3 | Up where the work gets done | `riddle` | — | Panda picture |
-| 4 | Put the room back together | `jigsaw` (music-room photo) | `jig` | — |
+| 2 | One man’s trash | `riddle` | — | Trash can |
+| 3 | Dig through the trash | `slide` (cross board, cartoon trash dig, precomputed walkthrough) | — | — |
+| 4 | Put the torn photo back together | `jigsaw` (music-room photo) | `jig` | — |
 | 5 | Spell it on the piano | `piano` (room cards → suit lock → mic) | `find` → `lock` → `play` | Piano (find) |
 | 6 | Catch Moose | `collar` | — | Moose's collar |
 | 7 | Moose's buried treasure | `treasure` | `a` → `b` → `dug` | Back door (a) |

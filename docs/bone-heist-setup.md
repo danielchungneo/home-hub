@@ -70,7 +70,7 @@ Program each NFC tab, cover with a scan sticker, place at the spot.
 | Spot | Tag ID | Letters | Step | Phase | Placed? | Stickered? |
 |---|---|---|---|---|---|---|
 | Food bowl | `rkj2szs96bavn3` | `NKQA` | 1 | — | [ ] | [ ] |
-| Panda picture | `zn2th9g6hnm3fn` | `YXFL` | 3 | — | [ ] | [ ] |
+| Trash can | `zn2th9g6hnm3fn` | `YXFL` | 2 | — | [ ] | [ ] |
 | Piano | `fpqjpqaqi9tb5r` | `FAYK` | 5 | find | [ ] | [ ] |
 | Moose’s collar | `bm6x9sunxpaa4a` | `QDQX` | 6 | — | [ ] | [ ] |
 | Back door | `aq8hcia6x5yqyf` | `FVRD` | 7 | a | [ ] | [ ] |
@@ -122,7 +122,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat after solve (seeded):**  
-Okay, yes, I was at my bowl. I also locked my next clue in a crate puzzle. Crime is hungry work.
+Okay, yes, I was at my bowl. My next clue is… somewhere less dignified. Crime is hungry work.
 
 **Your beat:**
 
@@ -135,53 +135,17 @@ TODO:
 
 ---
 
-## Step 2 — Crate (sliding-block puzzle)
-
-| | |
-|---|---|
-| Type | `slide` |
-| Title | Slide the scroll out |
-| Kind | Sliding block puzzle |
-| Board | 5×6 · exit at bottom center · scroll starts at top |
-
-**Clue (seeded):**  
-My next clue is rolled up in a scroll at the top of my toy crate. Slide the blocks until the scroll can drop out of the gap at the bottom.
-
-**Your clue (optional):**
-
-```
-TODO:
-
-```
-
-**Hints (seeded):**
-1. Text — clear the middle column for the exit.
-2. Outlines the next piece to move.
-3. Outline + arrow for the exact move.
-4. Full “Show me how” walkthrough (~22 moves from start).
-
-**What players do:** Solve on any phone (drag / arrow keys). Scroll unrolls into the next clue.
-
-**Host notes:**
-
-```
-TODO: (layout is fixed in DB config; only touch if redesigning the puzzle)
-
-```
-
----
-
-## Step 3 — Panda picture (riddle → NFC)
+## Step 2 — Trash can (riddle → NFC)
 
 | | |
 |---|---|
 | Type | `riddle` |
-| Title | Up where the work gets done |
+| Title | One man’s trash |
 | Kind | Riddle → tag |
-| Tag | Panda picture · `YXFL` |
+| Tag | Trash can · `YXFL` |
 
 **Clue (seeded):**  
-Climb the stairs to the room where the work gets done. A black-and-white friend hangs on the wall, munching bamboo all day. Tap behind them.
+One man’s trash is a man’s best friend’s treasure.
 
 **Your clue:**
 
@@ -194,9 +158,9 @@ TODO:
 ```
 
 **Hints (seeded):**
-1. It’s on the second floor.
-2. It’s a room with a desk, and a black-and-white picture on the wall.
-3. Go up to Daniel’s office and tap the tag on the panda picture.
+1. Still in the kitchen — not the bowl this time.
+2. Think about where leftovers and crumpled paper go.
+3. Look in the kitchen trash can and tap the tag inside.
 
 **Your hints:**
 1. `TODO`
@@ -204,7 +168,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat (seeded):**  
-The panda saw everything. Unfortunately, the panda is a picture.
+You found my stash. Dig carefully — I may have… recycled… a photo in there.
 
 **Your beat:**
 
@@ -213,22 +177,58 @@ TODO:
 
 ```
 
-**What players do:** Go upstairs → office → tap tag on/behind panda picture.
+**What players do:** Kitchen trash → dig/tap tag inside → unlock trash dig puzzle.
 
 ---
 
-## Step 4 — Photo (jigsaw only)
+## Step 3 — Trash dig (sliding-block puzzle)
+
+| | |
+|---|---|
+| Type | `slide` |
+| Title | Dig through the trash |
+| Kind | Sliding block puzzle |
+| Board | 4×8 cross · cartoon trash theme · 2×2 puzzle box into bottom bin |
+
+**Clue (seeded):**  
+I hid a puzzle box in the scrap pile. Slide the junk around until the box drops into the trashcan at the bottom.
+
+**Your clue (optional):**
+
+```
+TODO:
+
+```
+
+**Hints (seeded):**
+1. Text — clear a path down the center to the trashcan.
+2. Outlines the next scrap to move.
+3. Outline + arrow for the exact move.
+4. Full “Show me how” walkthrough (38 moves from start).
+
+**What players do:** Solve on any phone. After the box drops in, phones reveal a torn photo and open the jigsaw.
+
+**Host notes:**
+
+```
+TODO: (layout is fixed in DB config; only touch if redesigning the puzzle)
+
+```
+
+---
+
+## Step 4 — Torn photo (jigsaw only)
 
 | | |
 |---|---|
 | Type | `jigsaw` |
-| Title | Put the room back together |
+| Title | Put the torn photo back together |
 | Kind | Jigsaw → room hunt |
 | Phases | `jig` (then advances to step 5) |
 | Photo | `/hunt/stand-in/music-room.png` |
 
 **Clue (seeded):**  
-I tore up a photo of this room. Put it back together, then compare it with the real room. Four things don’t match — each one hides a digit.
+You pulled a torn photo from the trash. Put the pieces back together, then compare it with the real room. Four things don’t match — each one hides a digit.
 
 **Your clue:**
 
@@ -566,9 +566,9 @@ TODO: who engraves, materials, how claims get delivered, turnaround
 | Step | Win condition | Tag / answer |
 |---|---|---|
 | 1 | NFC under food bowl | letters: ______ |
-| 2 | Scroll out bottom gap | phone |
-| 3 | NFC on panda picture | letters: ______ |
-| 4 | Rebuild music-room photo | phone |
+| 2 | NFC in trash can | letters: ______ |
+| 3 | Puzzle box into trashcan pocket | phone |
+| 4 | Rebuild torn music-room photo | phone |
 | 5 | Cards → piano NFC → lock ______ → spell ______ | letters: ______ / notes: ______ |
 | 6 | Collar NFC on Moose | letters: ______ |
 | 7 | Back door → dig → hub code ______ | letters: ______ |

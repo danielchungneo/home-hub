@@ -55,7 +55,10 @@ export function fmtClock(ms: number) {
 
 const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [])
 
-type StepConfig = { piano?: { word?: string; kind?: string } }
+type StepConfig = {
+  piano?: { word?: string; kind?: string }
+  slide?: { theme?: string }
+}
 const cfg = (step: HuntStep) => (step.config ?? {}) as StepConfig
 
 export type LadderKind = 'text' | 'slide' | 'jig' | 'lock' | 'piano'
@@ -107,8 +110,10 @@ export function kioskHintText(step: HuntStep, phase: string | null, level: numbe
 export function rightNowBlurb(step: HuntStep, phase: string | null) {
   switch (step.type) {
     case 'riddle': return 'Read the riddle on your phones, find the spot, then tap the tag.'
-    case 'slide': return 'Slide the blocks on any phone until the scroll drops out.'
-    case 'jigsaw': return 'Rebuild the photo on a phone, then compare it to the real room.'
+    case 'slide': return cfg(step).slide?.theme === 'trash'
+      ? 'Slide the scraps on any phone until the puzzle box drops into the trashcan.'
+      : 'Slide the blocks on any phone until the scroll drops out.'
+    case 'jigsaw': return 'Rebuild the torn photo on a phone, then compare it to the real room.'
     case 'piano':
       if (phase === 'play') return 'Spell the word by playing notes on the real piano.'
       if (phase === 'lock') return 'Enter the 4-digit suit code from the playing cards.'

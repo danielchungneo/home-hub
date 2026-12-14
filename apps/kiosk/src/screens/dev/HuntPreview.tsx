@@ -33,12 +33,14 @@ const step = (n: number, type: string, short: string, kind: string, title: strin
   diff_hints: [], play_hints: [], hints_b: [], config: {}, ...extra,
 })
 const STEPS: HuntStep[] = [
-  step(1, 'riddle', 'Food bowl', 'Riddle → tag', 'Where dinner waits', 'Okay, yes, I was at my bowl. I also locked my next clue in a crate puzzle. Crime is hungry work.'),
-  step(2, 'slide', 'Crate', 'Sliding block puzzle', 'Slide the scroll out', 'Fine, you got my scroll. Read it carefully.', {
-    hints: ['The scroll needs a clear path.', 'Move the long blocks first.', 'Work backwards from the exit.'],
+  step(1, 'riddle', 'Food bowl', 'Riddle → tag', 'Where dinner waits', 'Okay, yes, I was at my bowl. My next clue is… somewhere less dignified. Crime is hungry work.'),
+  step(2, 'riddle', 'Trash can', 'Riddle → tag', 'One man’s trash', 'You found my stash. Dig carefully — I may have… recycled… a photo in there.', {
+    hints: ['Still in the kitchen — not the bowl this time.', 'Think about where leftovers go.', 'Look in the kitchen trash can and tap the tag inside.'],
   }),
-  step(3, 'riddle', 'Office', 'Riddle → tag', 'Up where the work gets done', 'The panda saw everything. Unfortunately, the panda is a picture.'),
-  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the room back together', 'Fine, you put my photo back together. Now look closer — and look at the real room.', {
+  step(3, 'slide', 'Trash dig', 'Sliding block puzzle', 'Dig through the trash', 'Gross. Effective. You pulled a torn photo out of my trash. Put it back together.', {
+    hints: ['Clear a path down the center to the trashcan.', 'Move the outlined scrap next.', 'Follow the outline and arrow.'],
+  }),
+  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the torn photo back together', 'Fine, you put my photo back together. Now look closer — and look at the real room.', {
     hints: ['Start with the corners.', 'Edges next.', 'Match the colors.'],
   }),
   step(5, 'piano', 'Piano', 'Piano lock + mic', 'Spell it on the piano', 'Bravo. That word is my favorite thing.', {
@@ -60,8 +62,8 @@ const session = (over: Partial<HuntSession>): HuntSession => ({
   step: 4, phase: 'jig', hint_level: 0, hints_used: 2, created_at: minsAgo(16), updated_at: minsAgo(1), ...over,
 })
 const EVENTS: HuntEvent[] = [
-  { id: 3, session_id: 's1', step_n: 3, kind: 'checkin', text: 'Panda picture found', player_id: 'p3', at: minsAgo(1) },
-  { id: 2, session_id: 's1', step_n: 2, kind: 'puzzle_solved', text: 'Scroll freed from the crate', player_id: 'p2', at: minsAgo(5.5) },
+  { id: 3, session_id: 's1', step_n: 3, kind: 'puzzle_solved', text: 'Puzzle box dug from the trash', player_id: 'p3', at: minsAgo(1) },
+  { id: 2, session_id: 's1', step_n: 2, kind: 'checkin', text: 'Trash can found', player_id: 'p2', at: minsAgo(5.5) },
   { id: 1, session_id: 's1', step_n: 1, kind: 'checkin', text: 'Food bowl found', player_id: 'p1', at: minsAgo(10) },
 ]
 const BOARD: LeaderboardEntry[] = [
