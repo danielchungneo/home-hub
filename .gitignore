@@ -31,3 +31,7 @@ Thumbs.db
 # Local scratch (Pi diagnose scripts, coach design drops)
 pi/tmp/
 workout-coach/
+
+# Large local handoff binaries (keep SPEC/RATIONALE; don't track archives)
+artifacts/**/*.tar.gz
+artifacts/**/*.zip
