@@ -126,7 +126,7 @@ export function rightNowBlurb(step: HuntStep, phase: string | null) {
 
 export function stepKind(step: HuntStep, phase: string | null) {
   if (step.type === 'piano' && phase === 'play') return cfg(step).piano?.kind ?? step.kind
-  if (step.type === 'piano' && phase === 'lock') return 'Suit lock'
+  if (step.type === 'piano' && phase === 'lock') return step.kind
   return step.kind
 }
 
