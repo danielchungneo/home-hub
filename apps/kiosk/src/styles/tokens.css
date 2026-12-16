@@ -101,6 +101,8 @@
   --display-2xl: 72px; /* cooking-mode step text */
   --display-3xl: 120px;/* timers */
   --display-hero: 200px;/* idle clock */
+  --display-timer-compact: 340px;/* active house-hunt timer with final code trigger */
+  --display-timer: 500px;/* active house-hunt full-screen timer */
 
   --weight-regular: 500;
   --weight-bold: 700;

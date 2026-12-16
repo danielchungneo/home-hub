@@ -35,16 +35,19 @@ export function intervalSeconds(value: unknown): number {
   return days * 86400 + secs
 }
 
-/** Elapsed hunt time in ms: server now − started − paused, frozen at stopped/paused. */
+export const HINT_PENALTY_SECONDS = 60
+
+/** Elapsed hunt time in ms: server now − started − paused + 1 min per hint, frozen at stopped/paused. */
 export function elapsedMs(
-  s: Pick<HuntSession, 'started_at' | 'stopped_at' | 'paused_at' | 'paused_total'>,
+  s: Pick<HuntSession, 'started_at' | 'stopped_at' | 'paused_at' | 'paused_total'> & { hints_used?: number },
   serverNowMs: number,
   stoppedOverrideMs?: number | null,
 ) {
   if (!s.started_at) return 0
   const start = Date.parse(s.started_at)
   const end = stoppedOverrideMs ?? (s.stopped_at ? Date.parse(s.stopped_at) : s.paused_at ? Date.parse(s.paused_at) : serverNowMs)
-  return Math.max(0, end - start - intervalSeconds(s.paused_total) * 1000)
+  const penalty = (s.hints_used ?? 0) * HINT_PENALTY_SECONDS * 1000
+  return Math.max(0, end - start - intervalSeconds(s.paused_total) * 1000 + penalty)
 }
 
 export function fmtClock(ms: number) {

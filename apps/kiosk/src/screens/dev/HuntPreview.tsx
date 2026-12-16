@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { NavContext, type Nav } from '../../app/nav'
 import { queryClient } from '../../data/queryClient'
-import type { HuntEvent, HuntPlayer, HuntRow, HuntSession, HuntStep, LeaderboardEntry } from '../../lib/hunt'
+import type { HuntPlayer, HuntRow, HuntSession, HuntStep, LeaderboardEntry } from '../../lib/hunt'
 import { Active, CodeEntry, Finish, Lobby, type FinishStage } from '../games/Session'
 import { HuntLeaderboard, HuntStart } from '../games/Start'
 
@@ -61,11 +61,6 @@ const session = (over: Partial<HuntSession>): HuntSession => ({
   started_at: minsAgo(14.5), stopped_at: null, paused_at: null, paused_total: '00:00:00',
   step: 4, phase: 'jig', hint_level: 0, hints_used: 2, created_at: minsAgo(16), updated_at: minsAgo(1), ...over,
 })
-const EVENTS: HuntEvent[] = [
-  { id: 3, session_id: 's1', step_n: 3, kind: 'puzzle_solved', text: 'Puzzle box dug from the trash', player_id: 'p3', at: minsAgo(1) },
-  { id: 2, session_id: 's1', step_n: 2, kind: 'checkin', text: 'Trash can found', player_id: 'p2', at: minsAgo(5.5) },
-  { id: 1, session_id: 's1', step_n: 1, kind: 'checkin', text: 'Food bowl found', player_id: 'p1', at: minsAgo(10) },
-]
 const BOARD: LeaderboardEntry[] = [
   ['Bone Squad', 1712], ['The Sniffers', 1840], ['Team Biscuit', 1995], ['Paw Patrol Jr', 2104], ['Moose Hunters', 2231],
   ['Grandma & Co', 2390], ['Night Owls', 2502], ['The Diggers', 2650], ['Sock Thieves', 2788], ['Cul-de-sac Crew', 2901],
@@ -75,11 +70,11 @@ const BOARD: LeaderboardEntry[] = [
   finished_at: new Date(Date.UTC(2026, 10, 2 + i)).toISOString(),
 }))
 
-/** House hunt screens with sample data: /dev/hunt?state=start|lb|lobby|lobby-empty|active|hint|paused|beat|locked|end|code|success|claim|typing|rank|made */
+/** House hunt screens with sample data: /dev/hunt?state=start|lb|lobby|lobby-empty|active|final|paused|end|code|success|claim|typing|rank|made */
 export default function HuntPreview() {
   const q = new URLSearchParams(window.location.search)
   const state = q.get('state') ?? 'active'
-  const n = Number(q.get('step') ?? 4)
+  const n = state === 'final' ? STEPS.length : Number(q.get('step') ?? 4)
   queryClient.setQueryData(['hunts'], [HUNT, HUNT2])
   queryClient.setQueryData(['huntRecords'], new Map([['h1', { team: 'Bone Squad', seconds: 1712 }]]))
   queryClient.setQueryData(['leaderboard', 'h1'], state === 'lb-empty' ? [] : BOARD)
@@ -113,8 +108,7 @@ export default function HuntPreview() {
   } else {
     const s = session({
       step: n,
-      phase: n === 4 ? 'jig' : n === 7 ? 'a' : null,
-      hint_level: state === 'hint' ? 1 : state === 'show' ? 3 : 0,
+      phase: n === 4 ? 'jig' : n === 7 ? (state === 'final' ? 'dug' : 'a') : null,
       status: state === 'paused' ? 'paused' : 'running',
       paused_at: state === 'paused' ? minsAgo(0.5) : null,
     })
@@ -122,9 +116,8 @@ export default function HuntPreview() {
       <Active
         {...base}
         session={s}
-        events={EVENTS}
         onOpenCode={() => {}}
-        preview={state === 'beat' || state === 'locked' || state === 'end' ? state : undefined}
+        preview={state === 'end' ? 'end' : undefined}
       />
     )
   }

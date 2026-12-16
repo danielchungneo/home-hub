@@ -9,7 +9,7 @@ The hub's **Games** section: a timed escape-room hunt around the house. The kios
 - **Start:** Kiosk → More → Games → pick a hunt → *Open the lobby*. The lobby shows a QR to `https://chung-smart-home.vercel.app/api/hunt/join?s=<joinToken>`. Each phone picks a name and color. No app install.
 - **Play:** *Begin the hunt* starts the server clock. All phones share one step and one phase. Riddle steps end with an NFC tap; puzzle steps are solved on any phone. The kiosk shows the trail, the current step, the shared hint ladder and a case log.
 - **Finish:** Moose's 5-digit code is on the buried bone. Players type it on the kiosk keypad; the clock stops at the moment it was typed (even if the hub was offline). Then they name their team for the leaderboard and the engraved coaster.
-- Hints are free and unlimited (they count toward `hints_used`, shown on the board). There is no skip.
+- Hints add **+1:00** each (confirmed before applying, counted in `hints_used` and elapsed time). There is no skip.
 
 ### Surfaces
 

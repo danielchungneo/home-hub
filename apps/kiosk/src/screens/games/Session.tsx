@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Button } from '../../components/Button'
 import { Icon } from '../../components/Icon'
 import { QrCode } from '../../components/QrCode'
@@ -12,7 +12,6 @@ import {
   useBeginHunt,
   useEndHunt,
   useLeaderboard,
-  useNextHint,
   usePauseHunt,
   useResumeHunt,
   useSaveResult,
@@ -22,22 +21,14 @@ import {
   type SaveResult,
 } from '../../data/hunt'
 import {
-  CASE_LOG_KINDS,
   CODE_LENGTH,
   TEAM_NAME_MAX,
   cleanTeamName,
   elapsedMs,
   fmtClock,
-  hintButtonLabel,
-  hintCardLabel,
   huntContent,
-  kioskHintText,
-  ladderFor,
   rankOf,
-  rightNowBlurb,
-  stepKind,
   typeIntoName,
-  type HuntEvent,
   type HuntPlayer,
   type HuntRow,
   type HuntSession,
@@ -58,7 +49,6 @@ import {
 } from './parts'
 import s from './Hunt.module.css'
 
-const BEAT_MS = 8000
 const CHECKING_DELAY_MS = 300
 const errorText = (err: unknown) => (err instanceof Error ? err.message : String(err))
 
@@ -134,116 +124,88 @@ export function Lobby({ session, hunt, players }: SessionProps) {
 
 // ---------- Active scoreboard ----------
 
-function eventClock(session: HuntSession, at: string) {
-  return session.started_at ? fmtClock(Date.parse(at) - Date.parse(session.started_at)) : ''
-}
-
 export function Active({
-  session, hunt, steps, players, events, onOpenCode, preview,
+  session, hunt, steps, players, onOpenCode, preview,
 }: SessionProps & {
-  events: HuntEvent[]
   onOpenCode: () => void
-  /** Dev playground only: open with a dialog showing. */
-  preview?: 'beat' | 'locked' | 'end'
+  /** Dev playground only: open with the end-hunt confirmation dialog showing. */
+  preview?: 'end'
 }) {
   const pause = usePauseHunt()
   const resume = useResumeHunt()
   const end = useEndHunt()
-  const hint = useNextHint()
   const [confirmEnd, setConfirmEnd] = useState(preview === 'end')
-  const [codeEarly, setCodeEarly] = useState(preview === 'locked')
-  const [beat, setBeat] = useState<HuntStep | null>(
-    preview === 'beat' ? steps.find((x) => x.n === session.step - 1) ?? null : null,
-  )
 
-  const step = steps.find((x) => x.n === session.step) ?? steps[steps.length - 1]
   const paused = session.status === 'paused'
-  const unlocked = session.step >= steps.length
-
-  // A step finishing anywhere shows Moose's memory beat here for 8 seconds.
-  const seenStep = useRef(session.step)
-  useEffect(() => {
-    if (session.step > seenStep.current) {
-      const done = steps.find((x) => x.n === seenStep.current)
-      if (done?.beat) setBeat(done)
-    }
-    seenStep.current = session.step
-  }, [session.step, steps])
-  useEffect(() => {
-    if (!beat) return
-    const t = window.setTimeout(() => setBeat(null), BEAT_MS)
-    return () => window.clearTimeout(t)
-  }, [beat])
-
-  if (!step) return null
-  const ladder = ladderFor(step, session.phase)
-  const level = Math.min(session.hint_level, ladder.max)
-  const log = events.filter((e) => CASE_LOG_KINDS.has(e.kind)).slice(0, 3)
-  const colorOf = (id: string | null) => players.find((p) => p.id === id)?.color ?? 'honey'
+  const unlocked = steps.length > 0 && session.step >= steps.length
 
   return (
     <div className={s.page}>
       <HuntTop no={hunt.no} title={hunt.title} players={players} live />
-      <div className={s.grid}>
-        <section className={cx(s.panel, s.timerPanel)} aria-label="Timer and progress">
-          <div className={s.label}>{paused ? 'Paused' : 'Time'}</div>
-          <HuntTimer session={session} className={cx(s.timer, paused && s.timerPaused)} />
-          <div className={s.stepLine}>{stepKind(step, session.phase)}</div>
-        </section>
-        <div className={s.side}>
-          <section className={cx(s.panel, s.now)}>
-            <div className={s.label}>Right now</div>
-            <h2>{step.title}</h2>
-            <p>{rightNowBlurb(step, session.phase)}</p>
-            {level > 0 ? (
-              <div className={s.hintNote} role="status" key={`${step.n}-${session.phase}-${level}`}>
-                <b>{hintCardLabel(level, ladder.max)}</b>
-                {kioskHintText(step, session.phase, level)}
-              </div>
-            ) : (
-              <div className={s.phoneHint}>
-                <Icon name="phone" size={40} />
-                The clue is on your phones
-              </div>
-            )}
-            <div className={s.hintRow}>
-              {level < ladder.max && (
-                <Button
-                  variant="outline"
-                  size="lg"
-                  pill
-                  disabled={hint.isPending || paused}
-                  onClick={() => hint.mutate({ sessionId: session.id, step: step.n, phase: session.phase })}
-                >
-                  {hintButtonLabel(level, ladder.max)}
-                </Button>
-              )}
-              <Button
-                variant={unlocked ? 'gold' : 'outline'}
-                size="lg"
-                pill
-                icon={unlocked ? 'key' : 'lock'}
-                className={unlocked ? undefined : s.locked}
-                onClick={() => (unlocked ? onOpenCode() : setCodeEarly(true))}
-              >
-                Enter Moose’s code
-              </Button>
-            </div>
-          </section>
-          <section className={cx(s.panel, s.feed)} aria-label="Recent activity">
-            <div className={s.label}>Case log</div>
-            <ul aria-live="polite">
-              {log.length ? log.map((e) => (
-                <li key={e.id}>
-                  <span className={s.feedDot} data-color={colorOf(e.player_id)}><Icon name="tick" size={20} /></span>
-                  {e.text}
-                  <time>{eventClock(session, e.at)}</time>
-                </li>
-              )) : <li className={s.feedEmpty}>Nothing yet. Moose is feeling confident.</li>}
-            </ul>
-          </section>
+      <section
+        className={cx(s.panel, s.timerStage, unlocked && s.timerStageFinal)}
+        aria-label="Hunt timer"
+      >
+        <div className={cx(s.timerKicker, paused && s.timerKickerPaused)}>
+          {paused ? (
+            <span className={cx(s.pill, s.pillWarn, s.pausedBadge)}>
+              <Icon name="pause" size={18} />
+              Clock paused
+            </span>
+          ) : (
+            <span className={s.timerLabel}>Time elapsed</span>
+          )}
         </div>
-      </div>
+
+        <HuntTimer
+          session={session}
+          className={cx(
+            s.activeTimer,
+            unlocked && s.activeTimerCompact,
+            paused && s.timerPaused,
+          )}
+        />
+
+        {unlocked && (
+          <div className={s.codeStage}>
+            <svg className={s.burstMark} viewBox="0 0 96 176" aria-hidden="true">
+              <path d="M84 22L48 52M80 88H18M84 154L48 124" />
+              <circle cx="24" cy="36" r="7" />
+              <circle cx="32" cy="144" r="5" />
+              <path className={s.burstSpark} d="M18 112l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" />
+            </svg>
+            <div className={s.codeTriggerWrap}>
+              <div className={s.codePlinth} aria-hidden="true" />
+              <button
+                type="button"
+                className={s.codeTrigger}
+                onClick={onOpenCode}
+              >
+                <span className={s.codeSticker} aria-hidden="true">Stop the clock!</span>
+                <span className={s.codeTriggerInner}>
+                  <span className={s.codeBadge} aria-hidden="true">
+                    <Icon name="key" size={54} />
+                  </span>
+                  <span className={s.codeCopy}>
+                    <span className={s.codeTitle}>Enter the secret code</span>
+                    <span className={s.codeSub}>Got the 5-digit code? Tap here to unlock</span>
+                  </span>
+                  <span className={s.codeArrow} aria-hidden="true">
+                    <Icon name="arrow-right" size={42} />
+                  </span>
+                </span>
+              </button>
+            </div>
+            <svg className={s.burstMark} viewBox="0 0 96 176" aria-hidden="true">
+              <path d="M12 22L48 52M16 88H78M12 154L48 124" />
+              <circle cx="72" cy="36" r="7" />
+              <circle cx="64" cy="144" r="5" />
+              <path className={s.burstSpark} d="M78 112l4-10 4 10 10 4-10 4-4 10-4-10-10-4z" />
+            </svg>
+          </div>
+        )}
+      </section>
+
       <div className={s.foot}>
         <Button
           variant="outline"
@@ -254,39 +216,8 @@ export function Active({
           {paused ? 'Resume' : 'Pause'}
         </Button>
         <Button variant="ghost" pill onClick={() => setConfirmEnd(true)}>End hunt</Button>
-        <span className={s.spacer} />
-        <span className={s.footNote}>Timer runs from the server clock, so it survives a reload.</span>
       </div>
 
-      {beat && (
-        <HuntDialog labelledBy="hunt-beat" onClose={() => setBeat(null)} closeOnScrim>
-          <div className={s.beatDone}>
-            <span className={s.stepDone}><Icon name="tick" size={110} /></span>
-            <div>Clue solved</div>
-          </div>
-          <div>
-            <div className={cx(s.label, s.beatEyebrow)}>Moose remembers</div>
-            <h2 id="hunt-beat">“{beat.beat}”</h2>
-            <div className={s.dialogActions}>
-              <Button size="xl" pill onClick={() => setBeat(null)}>Keep going</Button>
-              <span className={s.autoClose}>Closes by itself in 8 seconds</span>
-            </div>
-          </div>
-        </HuntDialog>
-      )}
-      {codeEarly && (
-        <HuntDialog labelledBy="hunt-locked" onClose={() => setCodeEarly(false)} className={s.dialogLocked}>
-          <Moose className={s.mooseLg} />
-          <div>
-            <div className={s.label}>Keypad locked</div>
-            <h2 id="hunt-locked">Nice try. The keypad isn’t open yet.</h2>
-            <p>
-              Moose’s code is written on his buried bone. Keep following the trail — you’ll know when it’s time.
-            </p>
-            <Button size="xl" pill onClick={() => setCodeEarly(false)}>Back to the hunt</Button>
-          </div>
-        </HuntDialog>
-      )}
       {confirmEnd && (
         <HuntDialog labelledBy="hunt-end" onClose={() => setConfirmEnd(false)} className={s.dialogNarrow}>
           <div>
@@ -340,7 +271,7 @@ export function CodeEntry({ session, hunt, players, onBack }: Omit<SessionProps,
         setWrong(true)
         setShakeKey((k) => k + 1)
       } else if (res.reason === 'locked') {
-        setMessage(`The keypad opens at step 7. You’re on step ${res.step ?? session.step}.`)
+        setMessage('The keypad isn’t open yet.')
       } else {
         setMessage('The hunt isn’t running right now. Resume it first.')
       }
@@ -358,7 +289,7 @@ export function CodeEntry({ session, hunt, players, onBack }: Omit<SessionProps,
       setChecking(false)
       setBusy(false)
     }
-  }, [finish, session.id, session.step])
+  }, [finish, session.id])
 
   // Back online: check the code that was entered while offline, with its original stop time.
   useEffect(() => {
@@ -529,7 +460,9 @@ export function Finish({
           <h1>Bone found!</h1>
           <HuntTimer session={session} className={s.timer} />
           <p>
-            {session.hints_used} hint{session.hints_used === 1 ? '' : 's'} · hints are free · Moose has been read his rights.
+            {session.hints_used
+              ? `${session.hints_used} hint${session.hints_used === 1 ? '' : 's'} (+${session.hints_used}:00 added) · Moose is wagging his tail.`
+              : 'No hints used · Moose is wagging his tail.'}
           </p>
           <Button variant="gold" size="xl" pill onClick={() => setStage('claim')}>Put your team on the board</Button>
         </div>

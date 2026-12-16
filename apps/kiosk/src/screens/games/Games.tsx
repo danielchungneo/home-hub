@@ -7,7 +7,6 @@ import {
   dismissedSession,
   readPendingCode,
   useCreateLobby,
-  useHuntEvents,
   useHuntLive,
   useHuntPlayers,
   useHuntSteps,
@@ -39,7 +38,6 @@ export default function Games() {
   const hunt = hunts.data?.find((h) => h.id === session?.hunt_id) ?? null
   const steps = useHuntSteps(session?.hunt_id ?? null)
   const players = useHuntPlayers(session?.id ?? null)
-  const events = useHuntEvents(session?.status === 'running' || session?.status === 'paused' ? session.id : null)
   useHuntLive(session?.id ?? null)
   const createLobby = useCreateLobby()
 
@@ -81,7 +79,7 @@ export default function Games() {
       return <Finish key={session.id} {...props} onDone={() => done()} onLeaderboard={(mineId) => done(mineId)} />
     }
     if (codeOpen) return <CodeEntry {...props} onBack={() => setCodeFor(null)} />
-    return <Active {...props} events={events.data ?? []} onOpenCode={() => setCodeFor(session.id)} />
+    return <Active {...props} onOpenCode={() => setCodeFor(session.id)} />
   }
 
   if (sessionQ.isPending || (session && (!hunt || !steps.data || !players.data))) {

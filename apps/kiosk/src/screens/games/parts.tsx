@@ -93,7 +93,7 @@ export function Coaster({ name, size, caption, time }: { name: string; size: num
 export function HuntTimer({
   session, className, stoppedAtMs,
 }: {
-  session: Pick<HuntSession, 'started_at' | 'stopped_at' | 'paused_at' | 'paused_total'>
+  session: Pick<HuntSession, 'started_at' | 'stopped_at' | 'paused_at' | 'paused_total'> & { hints_used?: number }
   className?: string
   stoppedAtMs?: number | null
 }) {
@@ -107,7 +107,7 @@ export function HuntTimer({
     if (frozen) return
     const id = window.setInterval(paint, 500)
     return () => window.clearInterval(id)
-  }, [session.started_at, session.stopped_at, session.paused_at, session.paused_total, stoppedAtMs, frozen]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [session.started_at, session.stopped_at, session.paused_at, session.paused_total, session.hints_used, stoppedAtMs, frozen]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <span ref={ref} className={className} role="timer" aria-live="off">
       {fmtClock(elapsedMs(session, serverNowMs(), stoppedAtMs))}

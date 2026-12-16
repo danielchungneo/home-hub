@@ -35,7 +35,7 @@ Change live copy in Supabase (`hunt_steps`, `hunt_tags`, `hunt_secrets`) or via 
 2. Phones scan the lobby QR → name + color → wait.
 3. Host taps **Begin the hunt** (shared clock).
 4. Phones share one step/phase. Any phone can solve or check in.
-5. Hints are free and shared. No skip.
+5. Hints are shared and add **+1:00** each (with confirmation). No skip.
 6. No NFC? Type the tag’s **4 letters** on the phone.
 7. End: pull up the green spout → get the bone → enter 5-digit code on the hub keypad → name the team → leaderboard / coaster.
 
