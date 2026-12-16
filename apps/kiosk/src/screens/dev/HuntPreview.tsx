@@ -35,7 +35,7 @@ const step = (n: number, type: string, short: string, kind: string, title: strin
 const STEPS: HuntStep[] = [
   step(1, 'riddle', 'Food bowl', 'Riddle → tag', 'Where dinner waits', 'Okay, yes — I always check my bowl when something goes missing. Next stop is… somewhere less dignified. Retracing is hungry work.'),
   step(2, 'riddle', 'Trash can', 'Riddle → tag', 'Where I scavenged', 'You found where I sniffed next. Dig carefully — I may have… recycled… a photo of where I played.', {
-    hints: ['Still in the kitchen — not the bowl this time.', 'Think about where leftovers go.', 'Look in the kitchen trash can and tap the tag inside.'],
+    hints: ['Still in the kitchen — not the bowl this time.', 'Think about where leftovers go.', 'Look behind the kitchen trash can and tap the tag on the back.'],
   }),
   step(3, 'slide', 'Trash dig', 'Sliding block puzzle', 'Dig through the trash', 'Gross. Effective. That torn photo is from where I was playing. Put it back together.', {
     hints: ['Clear a path down the center to the trashcan.', 'Move the outlined scrap next.', 'Follow the outline and arrow.'],

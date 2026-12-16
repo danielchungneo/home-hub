@@ -152,7 +152,7 @@ TODO:
 When my bone goes missing, I know where to dig.  
 It's full of good smells, and the lid isn't big.  
 My humans say "NO!" when I'm nosing inside.  
-Look in the spot where the leftovers hide.
+Look behind the spot where the leftovers hide.
 
 **Your clue:**
 
@@ -167,7 +167,7 @@ TODO:
 **Hints (seeded):**
 1. Still in the kitchen — not the bowl this time.
 2. Think about where leftovers and crumpled paper go.
-3. Look in the kitchen trash can and tap the tag inside.
+3. Look behind the kitchen trash can and tap the tag on the back.
 
 **Your hints:**
 1. `TODO`
@@ -184,7 +184,7 @@ TODO:
 
 ```
 
-**What players do:** Kitchen trash → dig/tap tag inside → unlock trash dig puzzle.
+**What players do:** Kitchen trash → tap tag behind/on the back → unlock trash dig puzzle.
 
 ---
 
@@ -547,7 +547,7 @@ TODO: who engraves, materials, how claims get delivered, turnaround
 | Step | Win condition | Tag / answer |
 |---|---|---|
 | 1 | NFC under food-bowl stand | letters: ______ |
-| 2 | NFC in trash can | letters: ______ |
+| 2 | NFC behind trash can | letters: ______ |
 | 3 | Puzzle box into trashcan pocket | phone |
 | 4 | Rebuild torn music-room photo | phone |
 | 5 | Cards → piano NFC → lock ______ → spell ______ | letters: ______ / notes: ______ |
