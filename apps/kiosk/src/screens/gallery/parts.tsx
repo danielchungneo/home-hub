@@ -52,7 +52,10 @@ function Drawing({ url, alt, className }: { url: string | null; alt: string; cla
 
 function Artwork({ piece }: { piece: GalleryPiece }) {
   if (piece.kind === 'doodle') {
-    return <Drawing url={piece.imageUrl} alt={`Doodle by ${piece.artist}`} className={s.doodle} />
+    const alt = piece.comment === 'Selfie with Moose'
+      ? `Bone Heist selfie by ${piece.artist}`
+      : `Doodle by ${piece.artist}`
+    return <Drawing url={piece.imageUrl} alt={alt} className={s.doodle} />
   }
   if (piece.gameType === 'porcelain_picasso') {
     return (
@@ -96,13 +99,16 @@ function credit(t: GalleryTurn, type: GalleryGameType) {
 /** The full museum label beside a hung piece. */
 export function WallLabel({ piece }: { piece: GalleryPiece }) {
   if (piece.kind === 'doodle') {
+    const huntSelfie = piece.comment === 'Selfie with Moose'
     return (
       <div className={s.plaque}>
         <h2 className={s.artist}>{piece.artist}</h2>
-        <p className={s.work}>Untitled</p>
-        <p className={s.meta}>Bathroom doodle · {hungAt(piece.arrivedAt)}</p>
-        <Rating value={piece.rating} />
-        {piece.comment && <p className={s.comment}>“{piece.comment}”</p>}
+        <p className={s.work}>{huntSelfie ? 'Moose selfie' : 'Untitled'}</p>
+        <p className={s.meta}>
+          {huntSelfie ? `Bone Heist · selfie · ${hungAt(piece.arrivedAt)}` : `Bathroom doodle · ${hungAt(piece.arrivedAt)}`}
+        </p>
+        {!huntSelfie ? <Rating value={piece.rating} /> : null}
+        {piece.comment && !huntSelfie ? <p className={s.comment}>“{piece.comment}”</p> : null}
       </div>
     )
   }

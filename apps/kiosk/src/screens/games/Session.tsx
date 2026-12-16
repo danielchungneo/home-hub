@@ -80,7 +80,7 @@ export function Lobby({ session, hunt, players }: SessionProps) {
       <HuntTop no={hunt.no} title={hunt.title} players={players} live={false} />
       <div className={s.lobby}>
         <section className={cx(s.panel, s.qrPanel)}>
-          <div className={s.label}>Step 1</div>
+          <div className={s.label}>Join</div>
           <h2>Scan to join</h2>
           <div className={s.qrFrame}>
             <QrCode value={url} size={372} alt="QR code to join the hunt on a phone" />
@@ -160,7 +160,7 @@ export function Active({
   const paused = session.status === 'paused'
   const unlocked = session.step >= steps.length
 
-  // A step finishing anywhere shows Moose's confession here for 8 seconds.
+  // A step finishing anywhere shows Moose's memory beat here for 8 seconds.
   const seenStep = useRef(session.step)
   useEffect(() => {
     if (session.step > seenStep.current) {
@@ -188,21 +188,7 @@ export function Active({
         <section className={cx(s.panel, s.timerPanel)} aria-label="Timer and progress">
           <div className={s.label}>{paused ? 'Paused' : 'Time'}</div>
           <HuntTimer session={session} className={cx(s.timer, paused && s.timerPaused)} />
-          <div className={s.stepLine}>Step {step.n} of {steps.length} · {stepKind(step, session.phase)}</div>
-          <div className={cx(s.label, s.trailLabel)}>Moose’s trail</div>
-          <ol className={s.trail} aria-label={`Progress: ${session.step - 1} of ${steps.length} steps done`}>
-            {steps.map((x) => {
-              const done = x.n < session.step
-              const now = x.n === session.step
-              return (
-                <li key={x.n} className={cx(s.trailStep, done && s.trailDone, now && s.trailNow)}>
-                  <span className={s.trailIcon}><Icon name={done ? 'tick' : 'paw'} size={38} /></span>
-                  <span className={s.trailName}>{x.n} · {x.short}</span>
-                  <span className={s.trailState}>{done ? 'Done' : now ? 'Now' : 'Locked'}</span>
-                </li>
-              )
-            })}
-          </ol>
+          <div className={s.stepLine}>{stepKind(step, session.phase)}</div>
         </section>
         <div className={s.side}>
           <section className={cx(s.panel, s.now)}>
@@ -276,10 +262,10 @@ export function Active({
         <HuntDialog labelledBy="hunt-beat" onClose={() => setBeat(null)} closeOnScrim>
           <div className={s.beatDone}>
             <span className={s.stepDone}><Icon name="tick" size={110} /></span>
-            <div>Step {beat.n} of {steps.length} done</div>
+            <div>Clue solved</div>
           </div>
           <div>
-            <div className={cx(s.label, s.beatEyebrow)}>Moose’s confession</div>
+            <div className={cx(s.label, s.beatEyebrow)}>Moose remembers</div>
             <h2 id="hunt-beat">“{beat.beat}”</h2>
             <div className={s.dialogActions}>
               <Button size="xl" pill onClick={() => setBeat(null)}>Keep going</Button>
@@ -293,10 +279,9 @@ export function Active({
           <Moose className={s.mooseLg} />
           <div>
             <div className={s.label}>Keypad locked</div>
-            <h2 id="hunt-locked">Nice try. The keypad opens at step {steps.length}.</h2>
+            <h2 id="hunt-locked">Nice try. The keypad isn’t open yet.</h2>
             <p>
-              Moose’s code is written on his buried treasure. Follow the trail to step {steps.length} first.
-              You’re on step {session.step}.
+              Moose’s code is written on his buried bone. Keep following the trail — you’ll know when it’s time.
             </p>
             <Button size="xl" pill onClick={() => setCodeEarly(false)}>Back to the hunt</Button>
           </div>
@@ -440,9 +425,9 @@ export function CodeEntry({ session, hunt, players, onBack }: Omit<SessionProps,
       <div className={s.codeGrid}>
         <section className={cx(s.panel, s.codeSide)}>
           <Moose className={s.mooseLg} />
-          <div className={s.label}>Step 7 · the last one</div>
+          <div className={s.label}>The last stop</div>
           <h1>Enter the code from the bone</h1>
-          <p>Five digits, written on Moose’s buried treasure. The right code stops the clock.</p>
+          <p>Five digits, written on Moose’s buried bone. The right code stops the clock.</p>
           <Button variant="ghost" size="lg" pill icon="arrow-left" className={s.codeBack} disabled={Boolean(pending)} onClick={onBack}>
             Back to the hunt
           </Button>
@@ -541,7 +526,7 @@ export function Finish({
           </div>
           <Moose className={s.mooseXl} />
           <div className={s.label}>Code accepted · clock stopped</div>
-          <h1>Case closed!</h1>
+          <h1>Bone found!</h1>
           <HuntTimer session={session} className={s.timer} />
           <p>
             {session.hints_used} hint{session.hints_used === 1 ? '' : 's'} · hints are free · Moose has been read his rights.
@@ -729,7 +714,7 @@ export function Finish({
         <h1>{n ? `Your coaster${n > 1 ? 's are' : ' is'} being made.` : 'You’re on the board.'}</h1>
         <p>
           {saved?.teamName ?? team} is #{saved?.rank ?? '?'} on the board.
-          {n ? ` The laser is warming up for ${n} coaster${n > 1 ? 's' : ''}.` : ''} Moose is serving his sentence: one (1) real bone, eaten slowly.
+          {n ? ` The laser is warming up for ${n} coaster${n > 1 ? 's' : ''}.` : ''} Moose is celebrating with one (1) prized bone, chewed carefully.
         </p>
         {n > 0 && (
           <div className={s.coasterRow}>

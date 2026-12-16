@@ -1,7 +1,8 @@
-# The Great Bone Heist — setup & content
+# Moose's Lost Bone — setup & content
 
-Working checklist for finishing the hunt. Seeded values are filled in; anything still stand-in or physical is marked **TODO** with space to edit.
+Working checklist for finishing the hunt (slug still `bone-heist`). Seeded values are filled in; anything still stand-in or physical is marked **TODO** with space to edit.
 
+**Story:** Moose lost his prized bone. Each step retraces where he went until you find it under a green drainage spout.  
 **Target length:** ~35 minutes · **Steps:** 7 · **Final code (seeded):** `47372`  
 **Phone base:** `https://chung-smart-home.vercel.app`  
 **Tag URL pattern:** `https://chung-smart-home.vercel.app/api/hunt/tag?t=<id>`
@@ -20,7 +21,7 @@ Change live copy in Supabase (`hunt_steps`, `hunt_tags`, `hunt_secrets`) or via 
 | Real room photo (step 4 jigsaw) | Done | `music-room.png` (Moose in the music room) |
 | Room differences + playing cards | TODO | Place 9♠ 2♦ 5♣ 4♥ on the four odd objects |
 | Piano suit lock | Done | Code `9254` (♠♦♣♥) after piano NFC |
-| Final riddle / dig copy | TODO | Seeded placeholders; marked TBD on phone |
+| Final yard map / spout copy | Done | Green drainage spout under the X; bone underneath |
 | Piano word | TODO | Seeded as `BADGE` (placeholder) |
 | Physical bone + code | TODO | |
 | Coaster fulfillment | TODO | Hub claims the name; delivery TBD |
@@ -30,23 +31,23 @@ Change live copy in Supabase (`hunt_steps`, `hunt_tags`, `hunt_secrets`) or via 
 
 ## How a run works
 
-1. Hub: **More → Games → Open the lobby** (Bone Heist).
+1. Hub: **More → Games → Open the lobby** (Moose's Lost Bone).
 2. Phones scan the lobby QR → name + color → wait.
 3. Host taps **Begin the hunt** (shared clock).
 4. Phones share one step/phase. Any phone can solve or check in.
 5. Hints are free and shared. No skip.
 6. No NFC? Type the tag’s **4 letters** on the phone.
-7. End: dig up the bone → enter 5-digit code on the hub keypad → name the team → leaderboard / coaster.
+7. End: pull up the green spout → get the bone → enter 5-digit code on the hub keypad → name the team → leaderboard / coaster.
 
 ---
 
 ## Intro (kiosk / phone)
 
 **Hero blurb (seeded):**  
-Moose stole the Golden Bone. He’s a good boy but a terrible criminal, so he left a trail of clues. Seven steps, one buried treasure, about 35 minutes.
+Moose lost his prized bone somewhere around the house. He’s a good boy but a terrible rememberer, so you’ll have to retrace his steps until you find it.
 
 **Moose intro (seeded):**  
-I took the Golden Bone. I regret nothing. I left seven clues because I am a gentleman. Follow them all the way to my buried treasure, then bring my secret code back to the hub. The clock is ticking.
+Hi human! I seem to have misplaced my favorite bone, and I really need your help to find it. Lucky for you, I always leave myself clues so I can remember where I put it. Unfortunately, I'm not the best detective — so I need you to help decipher them! I found the first clue all on my own, so when you're ready, we can read it together!
 
 **Your final intro (optional edit):**
 
@@ -58,7 +59,7 @@ TODO:
 
 ```
 
-**Coaster caption (seeded):** `BONE HEIST`  
+**Coaster caption (seeded):** `LOST BALL`  
 **Your caption:** `________________`
 
 ---
@@ -73,8 +74,9 @@ Program each NFC tab, cover with a scan sticker, place at the spot.
 | Trash can | `zn2th9g6hnm3fn` | `YXFL` | 2 | — | [ ] | [ ] |
 | Piano | `fpqjpqaqi9tb5r` | `FAYK` | 5 | find | [ ] | [ ] |
 | Moose’s collar | `bm6x9sunxpaa4a` | `QDQX` | 6 | — | [ ] | [ ] |
-| Back door | `aq8hcia6x5yqyf` | `FVRD` | 7 | a | [ ] | [ ] |
 | Bathroom (decoy) | `amb9bxujqtzi43` | `XFHV` | — | — | [ ] | [ ] |
+
+~~Back door `aq8hcia6x5yqyf` / `FVRD`~~ — retired (step 7a is now the Moose selfie, not an NFC gate).
 
 **Placement notes:**
 
@@ -99,22 +101,24 @@ TODO: exact mounting / hide spots
 | Tag | Food bowl · `NKQA` |
 
 **Clue (seeded):**  
-I eat here twice a day, but I never do the dishes. Flip over the place my dinner waits.
+I'm a table for one with a bowl on my back.  
+Three times a day I serve up the four-legged boy's snack.  
+The dish just sits pretty, I do all the work.  
+Look underneath me, where your next clue lurks.
 
 **Your clue:**
 
 ```
-TODO:
-
-
-
-
+I'm empty most hours, yet I'm never ignored.
+I'm a table with no legs for a four-legged lord.
+Breakfast and supper, I serve without fail.
+Turn me over for your next trail.
 ```
 
 **Hints (seeded):**
 1. It’s in the kitchen, down near the floor.
-2. It’s where my dinner waits, and you have to turn it over.
-3. Look under Moose’s food bowl and tap the tag on the bottom.
+2. Not the metal dish itself — the stand that holds it.
+3. Look under the stand that holds Moose’s food bowl and tap the tag.
 
 **Your hints:**
 1. `TODO`
@@ -122,7 +126,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat after solve (seeded):**  
-Okay, yes, I was at my bowl. My next clue is… somewhere less dignified. Crime is hungry work.
+Okay, yes — I always check my bowl when something goes missing. Next stop is… somewhere less dignified. Retracing is hungry work.
 
 **Your beat:**
 
@@ -140,12 +144,15 @@ TODO:
 | | |
 |---|---|
 | Type | `riddle` |
-| Title | One man’s trash |
+| Title | Where I scavenged |
 | Kind | Riddle → tag |
 | Tag | Trash can · `YXFL` |
 
 **Clue (seeded):**  
-One man’s trash is a man’s best friend’s treasure.
+When my bone goes missing, I know where to dig.  
+It's full of good smells, and the lid isn't big.  
+My humans say "NO!" when I'm nosing inside.  
+Look in the spot where the leftovers hide.
 
 **Your clue:**
 
@@ -168,7 +175,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat (seeded):**  
-You found my stash. Dig carefully — I may have… recycled… a photo in there.
+You found where I sniffed next. Dig carefully — I may have… recycled… a photo of where I played.
 
 **Your beat:**
 
@@ -190,8 +197,8 @@ TODO:
 | Kind | Sliding block puzzle |
 | Board | 4×8 cross · cartoon trash theme · 2×2 puzzle box into bottom bin |
 
-**Clue (seeded):**  
-I hid a puzzle box in the scrap pile. Slide the junk around until the box drops into the trashcan at the bottom.
+**Clue (seeded, Moose says):**  
+Ohh yeah, I was digging around in the trash and must have dropped the next clue in there. You need to solve this puzzle to help me get the next clue out of the trash. Slide the junk around until the box drops into the trashcan at the bottom.
 
 **Your clue (optional):**
 
@@ -227,8 +234,8 @@ TODO: (layout is fixed in DB config; only touch if redesigning the puzzle)
 | Phases | `jig` (then advances to step 5) |
 | Photo | `/hunt/stand-in/music-room.png` |
 
-**Clue (seeded):**  
-You pulled a torn photo from the trash. Put the pieces back together, then compare it with the real room. Four things don’t match — each one hides a digit.
+**Clue (seeded, Moose says):**  
+You found the photo for my next clue, but it got torn up in the trash. We need to put it back together!
 
 **Your clue:**
 
@@ -250,7 +257,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat (seeded):**  
-Fine, you put my photo back together. Now look closer — and look at the real room.
+Fine, you rebuilt the scene. Now look closer — and look at the real room. That’s where I bounced next.
 
 **What players do:** Rebuild the photo on any phone → hunt advances to step 5 (photo stays on screen as a reference).
 
@@ -290,14 +297,13 @@ TODO: exact hide spots on/near each object
 
 ### 5a — Find (compare photo to room)
 
-**Clue (seeded):**  
-Four things in the photo don’t match the real room. Find the playing cards they hide, then tap the tag on the piano.
+**Clue (seeded, Moose says):**  
+Hey I know that room, some things seem off about that picture... Po must have been messing with it. Let's find this room and do some investigating.
 
 **Your clue:**
 
 ```
-TODO:
-
+Hey I know that room, some things seem off about that picture... Po must have been messing with it. Let's find this room and do some investigating.
 ```
 
 **Hints (seeded):**
@@ -314,10 +320,12 @@ TODO:
 
 ### 5b — Suit lock
 
-Phone shows four digit boxes with suit icons above them: **♠ ♦ ♣ ♥** → enter **9 2 5 4**.
+Phone shows Moose’s note, the rebuilt room photo (tap to enlarge), then four digit boxes with suit icons: **♠ ♦ ♣ ♥** → enter **9 2 5 4**.
+
+Cards are hidden in the real room at each spot that differs from the photo.
 
 **Lock clue (seeded):**  
-The cards you found are the combination. Match each digit to its suit.
+Looks like there’s a code needed to unlock another clue. I bet there are more secrets in this room to find.
 
 **Lock hints (seeded):**
 1. The icons under the boxes are the suit order, left to right.
@@ -333,11 +341,19 @@ TODO:
 
 ### 5c — Play
 
-**Word (seeded, placeholder):** `BADGE` → notes **B A D G E**  
+**Word (seeded):** `BADGE` → notes **B A D G E**  
 **Your word (A–G letters only):** `________________`
 
-**Play clue (seeded):**  
-Every detective wears one on their chest. Spell it with piano notes: each key’s letter is a letter of the word.
+**Moose lead (seeded):**  
+Looks like the key to this puzzle is found through music. Turn that piano on and solve the riddle!
+
+**Play riddle (seeded):**  
+I'm the officer on duty and I never leave my post.  
+I guard the house from mailmen, squirrels, and the occasional ghost.  
+Every cop must flash one to prove they're on the case.  
+Play the notes to spell it, then find my hiding place.
+
+Helper card: use the notes of the piano to solve the riddle; Start listening below.
 
 **Your play clue:**
 
@@ -360,37 +376,41 @@ TODO:
 3. (auto UI)
 
 **Kiosk beat (seeded):**  
-Bravo. That word is my favorite thing. It is not related to dogs. (It is.)
+Bravo. That word is my favorite thing to hear before fetch. It is not related to dogs. (It is.)
 
 **What players do:** Unlock → play the word on the real piano (mic) or on-screen keys. Wrong notes don’t wipe progress.
 
 ---
 
-## Step 6 — Catch Moose (moving NFC)
+## Step 6 — Ask Moose (moving NFC)
 
 | | |
 |---|---|
 | Type | `collar` |
-| Title | Catch Moose |
+| Title | Ask Moose |
 | Kind | Moving tag |
 | Tag | Moose’s collar · `QDQX` |
 
-**Clue (seeded):**  
-I keep my last secret somewhere I can never lose it. Come find me, if you can.
+**Clue (seeded, Moose says):**  
+Badge... badge... where did I put that clue?  
+I've checked the couch, my bed, and twice behind the trash can.  
+I've sniffed every corner of this house and come up empty.  
+It must be close, because I can almost smell it.  
+Come help me look. Maybe seeing you will jog my memory.
 
 **Your clue:**
 
 ```
-TODO:
-
-
-
-
+Badge... badge... where did I put that clue?
+I've checked the couch, my bed, and twice behind the trash can.
+I've sniffed every corner of this house and come up empty.
+It must be close, because I can almost smell it.
+Come help me look. Maybe seeing you will jog my memory.
 ```
 
 **Hints (seeded):**
 1. Moose was last seen near something soft.
-2. He wears his secret, and he can never take it off.
+2. He wears a tag he can never take off.
 3. Find Moose and tap the tag on his collar.
 
 **Your hints:**
@@ -399,7 +419,7 @@ TODO:
 3. `TODO`
 
 **Kiosk beat (seeded):**  
-You caught me. Fine. But my treasure is buried, and I only speak in riddles now.
+You found me. Fine. I buried my bone outside, and now I only speak in riddles.
 
 **Your beat:**
 
@@ -418,103 +438,64 @@ TODO:
 
 ---
 
-## Step 7 — Buried treasure (two riddles → dig → hub)
+## Step 7 — Selfie unlocks dig map → hub
 
 | | |
 |---|---|
 | Type | `treasure` |
-| Title | Moose’s buried treasure |
-| Kind | Double riddle → dig → code |
-| Phases | `a` → `b` → `dug` |
-| Tag | Back door · `FVRD` (phase a only) |
+| Title | Facial recognition |
+| Kind | Selfie → dig map → code |
+| Phases | `a` (selfie) → `b` (map + dig) → `dug` |
+| Tag | none (collar on step 6 starts phase `a`) |
 
-### 7a — Back door
+### 7a — Moose selfie (“facial recognition”)
+
+After tapping Moose’s collar, phones open a jokey face-scan UI. Players take a selfie with Moose and submit it. The photo is saved to the Loo-vre (`bathroom_doodles`, comment `Selfie with Moose`) and the dig map unlocks.
 
 **Clue (seeded):**  
-I go out to sniff the grass but I never use the handle. Find the door I scratch, and tap its tag.
-
-**Your clue:**
-
-```
-TODO:
-
-
-
-
-```
+The treasure map is locked behind facial recognition. Take a selfie with me — Moose — then submit it to unlock the dig map.
 
 **Hints (seeded):**
-1. The riddle is about a door I use to get outside.
-2. I scratch it every morning when I want to go out.
-3. Go to the back door and tap the tag on it.
+1. Find Moose and get both of you in the frame.
+2. Use the front camera, or pick a photo you already took with Moose.
+3. Any clear selfie with Moose works — tap Submit to unlock the map.
 
-**Your hints:**
-1. `TODO`
-2. `TODO`
-3. `TODO`
+**Host notes:**
+- No real face detection — any submitted photo counts.
+- Deploy edge function: `pnpm deploy:hunt-selfie`
+- Selfies appear under More → Bathroom art (and the New-art popup).
 
-**Tag reveal (seeded):**  
-You found my door. I scratch it every morning. Here’s where I dug.
+### 7b — Yard map → green spout
 
-**Your tag reveal:**
+**Clue B:** none — dig map only (no riddle card).
 
-```
-TODO:
-
-```
-
-### 7b — Dig
-
-**Clue B (seeded):**  
-Out the door, then turn to the side where the sun goes down. Count three big steps from the fence, and dig where the dirt looks too fresh.
-
-**Your dig clue:**
-
-```
-TODO:
-
-
-
-
-```
+**Map image:** `/hunt/stand-in/yard-map.svg` (house, patio door, green spout marker left of house, striped danger/poop zone).
 
 **Hints B (seeded):**
-1. Out the back door, turn toward where the sun sets.
-2. It’s the left side of the house, in the backyard, near the fence.
-3. Dig in the backyard on the left side of the house, three big steps from the fence.
+1. Start at the top-left corner of the patio and follow the dotted line.
+2. The path loops through the yard on the left, then comes back down beside the house.
+3. That’s it — you found the map I made. Now I remember: I hid it in the backyard somewhere. Use the map to find the spot. I think I hid it under a green drainage spout.
 
-**Your hints B:**
-1. `TODO`
-2. `TODO`
-3. `TODO`
-
-**Exact dig spot (host only):**
+**Exact spot (host only):**
 
 ```
-TODO:
-
-
-
-
+TODO: green drainage spout left of the house — bone tucked underneath after lifting the spout
 
 ```
 
 **Physical prize:**
 
 ```
-TODO: bone / box description, how the code is written on it, dig depth, weatherproofing
-
-
-
+TODO: bone description, how the code is written on it, weatherproofing under the spout
 
 ```
 
-Players tap **We dug up the bone!** on the phone (honor system — no outdoor tag).
+Players tap **We found the bone!** on the phone (honor system — no outdoor tag).
 
 ### 7c — Hub code
 
 **Handoff copy (seeded):**  
-Fine. You found my treasure. The code is on the bone. Please wash your hands. And the bone.
+You found it! Go back inside and enter the code on the home hub to get a gift from me!
 
 **Your handoff:**
 
@@ -535,7 +516,7 @@ TODO:
 ## Finish / prizes
 
 **Leaderboard:** saved on the hub after a successful code.  
-**Coaster caption (seeded):** `BONE HEIST`
+**Coaster caption (seeded):** `LOST BALL`
 
 **Fulfillment plan:**
 
@@ -565,12 +546,12 @@ TODO: who engraves, materials, how claims get delivered, turnaround
 
 | Step | Win condition | Tag / answer |
 |---|---|---|
-| 1 | NFC under food bowl | letters: ______ |
+| 1 | NFC under food-bowl stand | letters: ______ |
 | 2 | NFC in trash can | letters: ______ |
 | 3 | Puzzle box into trashcan pocket | phone |
 | 4 | Rebuild torn music-room photo | phone |
 | 5 | Cards → piano NFC → lock ______ → spell ______ | letters: ______ / notes: ______ |
 | 6 | Collar NFC on Moose | letters: ______ |
-| 7 | Back door → dig → hub code ______ | letters: ______ |
+| 7 | Selfie → dig map → hub code ______ | (no door tag) |
 
 *(Fill after you lock content; seeded answers are in the tables above.)*

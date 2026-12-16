@@ -11,7 +11,10 @@ import s from './Gallery.module.css'
 type Filter = 'all' | 'doodles' | 'games'
 
 function plaqueMeta(piece: GalleryPiece) {
-  if (piece.kind === 'doodle') return `Doodle · ${hungAt(piece.arrivedAt, false)}`
+  if (piece.kind === 'doodle') {
+    if (piece.comment === 'Selfie with Moose') return `Bone Heist · selfie · ${hungAt(piece.arrivedAt, false)}`
+    return `Doodle · ${hungAt(piece.arrivedAt, false)}`
+  }
   const artists = new Set(pieceArtists(piece)).size
   return `${artists} artists · ${hungAt(piece.arrivedAt, false)}`
 }

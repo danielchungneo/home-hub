@@ -189,9 +189,9 @@
   /* ---------- Games: house hunts (Moose, coasters, alerts) ---------- */
   --color-alert-ink: #8F3D28;      /* error text on --color-alert-tint (≥ 4.5:1) */
   --color-alert-tint: #F6E2DB;     /* wrong code, empty name, offline pill */
-  --moose-fur: #C9A77C;
-  --moose-ear: var(--clay);
-  --moose-muzzle: #EBD8BC;
+  --moose-fur: #E0A454;
+  --moose-ear: #C8883A;
+  --moose-muzzle: #F3E0C4;
   --moose-eye-shine: var(--color-paper);
   --moose-collar: var(--honey);
   --coaster-wood: var(--moose-fur);

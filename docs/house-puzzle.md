@@ -23,7 +23,7 @@ The hub's **Games** section: a timed escape-room hunt around the house. The kios
 
 ## 2. Data + security
 
-Migration: `supabase/migrations/20261210044112_bone_heist.sql` (replaces the old `house_puzzle` schema, seeds The Great Bone Heist and a "Holiday Hunt" draft).
+Migration: `supabase/migrations/20261210044112_bone_heist.sql` (replaces the old `house_puzzle` schema, seeds hunt #1 and a "Holiday Hunt" draft). Narrative: Moose's Lost Bone.
 
 | Table | What |
 |---|---|
@@ -43,9 +43,9 @@ Migration: `supabase/migrations/20261210044112_bone_heist.sql` (replaces the old
 
 ---
 
-## 3. Hunt #1 — "The Great Bone Heist"
+## 3. Hunt #1 — "Moose's Lost Bone" (slug: `bone-heist`)
 
-Moose stole the Golden Bone and left seven clues. About 35 minutes.
+Moose lost his prized bone; players retrace his steps across seven stops. About 35 minutes.
 
 | # | Step | Type | Phases | Tag |
 |---|---|---|---|---|
@@ -54,8 +54,8 @@ Moose stole the Golden Bone and left seven clues. About 35 minutes.
 | 3 | Dig through the trash | `slide` (cross board, cartoon trash dig, precomputed walkthrough) | — | — |
 | 4 | Put the torn photo back together | `jigsaw` (music-room photo) | `jig` | — |
 | 5 | Spell it on the piano | `piano` (room cards → suit lock → mic) | `find` → `lock` → `play` | Piano (find) |
-| 6 | Catch Moose | `collar` | — | Moose's collar |
-| 7 | Moose's buried treasure | `treasure` | `a` → `b` → `dug` | Back door (a) |
+| 6 | Ask Moose | `collar` | — | Moose's collar |
+| 7 | Facial recognition → dig map | `treasure` | `a` → `b` → `dug` | none (selfie unlocks dig) |
 
 The Bathroom decoy tag belongs to no step; tapping it shows "Not this one".
 

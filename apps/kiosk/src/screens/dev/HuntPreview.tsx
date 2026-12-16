@@ -17,11 +17,11 @@ const NAV: Nav = {
 }
 
 const HUNT: HuntRow = {
-  id: 'h1', household_id: 'x', slug: 'bone-heist', no: 1, title: 'The Great Bone Heist', status: 'ready',
-  blurb: 'Moose stole the Golden Bone. Seven steps, about 35 minutes.',
+  id: 'h1', household_id: 'x', slug: 'bone-heist', no: 1, title: 'Moose’s Lost Bone', status: 'ready',
+  blurb: 'Moose lost his prized bone. Help him retrace his steps — about 35 minutes.',
   content: {
-    heroBlurb: 'Moose stole the Golden Bone. He’s a good boy but a terrible criminal, so he left a trail of clues. Seven steps, one buried treasure, about 35 minutes.',
-    minutes: 35, coasters: true, coasterCaption: 'Bone Heist',
+    heroBlurb: 'Moose lost his prized bone somewhere around the house. He’s a good boy but a terrible rememberer, so you’ll have to retrace his steps until you find it.',
+    minutes: 35, coasters: true, coasterCaption: 'Lost Bone',
   },
   created_at: '2026-12-01T00:00:00Z',
 }
@@ -33,22 +33,22 @@ const step = (n: number, type: string, short: string, kind: string, title: strin
   diff_hints: [], play_hints: [], hints_b: [], config: {}, ...extra,
 })
 const STEPS: HuntStep[] = [
-  step(1, 'riddle', 'Food bowl', 'Riddle → tag', 'Where dinner waits', 'Okay, yes, I was at my bowl. My next clue is… somewhere less dignified. Crime is hungry work.'),
-  step(2, 'riddle', 'Trash can', 'Riddle → tag', 'One man’s trash', 'You found my stash. Dig carefully — I may have… recycled… a photo in there.', {
+  step(1, 'riddle', 'Food bowl', 'Riddle → tag', 'Where dinner waits', 'Okay, yes — I always check my bowl when something goes missing. Next stop is… somewhere less dignified. Retracing is hungry work.'),
+  step(2, 'riddle', 'Trash can', 'Riddle → tag', 'Where I scavenged', 'You found where I sniffed next. Dig carefully — I may have… recycled… a photo of where I played.', {
     hints: ['Still in the kitchen — not the bowl this time.', 'Think about where leftovers go.', 'Look in the kitchen trash can and tap the tag inside.'],
   }),
-  step(3, 'slide', 'Trash dig', 'Sliding block puzzle', 'Dig through the trash', 'Gross. Effective. You pulled a torn photo out of my trash. Put it back together.', {
+  step(3, 'slide', 'Trash dig', 'Sliding block puzzle', 'Dig through the trash', 'Gross. Effective. That torn photo is from where I was playing. Put it back together.', {
     hints: ['Clear a path down the center to the trashcan.', 'Move the outlined scrap next.', 'Follow the outline and arrow.'],
   }),
-  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the torn photo back together', 'Fine, you put my photo back together. Now look closer — and look at the real room.', {
+  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the torn photo back together', 'Fine, you rebuilt the scene. Now look closer — and look at the real room. That’s where I bounced next.', {
     hints: ['Start with the corners.', 'Edges next.', 'Match the colors.'],
   }),
-  step(5, 'piano', 'Piano', 'Piano lock + mic', 'Spell it on the piano', 'Bravo. That word is my favorite thing.', {
+  step(5, 'piano', 'Piano', 'Piano lock + mic', 'Spell it on the piano', 'Bravo. That word is my favorite thing to hear before fetch.', {
     diff_hints: ['Suit icons are left to right.', 'One digit per suit from the cards.', '♠9 ♦2 ♣5 ♥4'],
     config: { piano: { word: 'BADGE', kind: 'Piano + mic', suits: ['spades', 'diamonds', 'clubs', 'hearts'] } },
   }),
-  step(6, 'collar', 'Moose', 'Moving tag', 'Catch Moose', 'You caught me. Fine. But my treasure is buried, and I only speak in riddles now.'),
-  step(7, 'treasure', 'Treasure', 'Double riddle → dig → code', 'Moose’s buried treasure', ''),
+  step(6, 'collar', 'Moose', 'Moving tag', 'Ask Moose', 'You found me. Fine. I buried my bone outside, and now I only speak in riddles.'),
+  step(7, 'treasure', 'Selfie', 'Selfie → dig map → code', 'Facial recognition', ''),
 ]
 const PLAYERS: HuntPlayer[] = [
   { id: 'p1', name: 'Nora', color: 'honey', joined_at: '' },

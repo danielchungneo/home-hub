@@ -25,21 +25,31 @@ export function huntJoinUrl(joinToken: string) {
 
 export const initial = (name: string) => name.trim().charAt(0).toUpperCase() || '?'
 
-/** Moose the dog: the hunt's mascot and its culprit. */
+/** Golden-retriever Moose: the hunt's mascot, and the one who lost the bone. */
 export function Moose({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 120 120" aria-hidden="true">
-      <ellipse className={s.mooseEar} cx="26" cy="52" rx="15" ry="30" transform="rotate(18 26 52)" />
-      <ellipse className={s.mooseEar} cx="94" cy="52" rx="15" ry="30" transform="rotate(-18 94 52)" />
-      <circle className={s.mooseFur} cx="60" cy="58" r="38" />
-      <ellipse className={s.mooseMuzzle} cx="60" cy="78" rx="22" ry="17" />
-      <ellipse className={s.mooseInk} cx="60" cy="69" rx="8" ry="6" />
-      <circle className={s.mooseInk} cx="45" cy="52" r="5" />
-      <circle className={s.mooseInk} cx="75" cy="52" r="5" />
-      <circle className={s.mooseShine} cx="46.5" cy="50.5" r="1.6" />
-      <circle className={s.mooseShine} cx="76.5" cy="50.5" r="1.6" />
-      <path className={s.mooseMouth} d="M53 84q7 5 14 0" />
-      <rect className={s.mooseCollar} x="30" y="94" width="60" height="10" rx="5" />
+      <path
+        className={s.mooseEar}
+        d="M34 44c-6-8-18-10-24-4-7 7-6 26 1 40 5 10 16 14 24 8 6-5 8-16 6-26-1-7-3-12-7-18z"
+      />
+      <path
+        className={s.mooseEar}
+        d="M86 44c6-8 18-10 24-4 7 7 6 26-1 40-5 10-16 14-24 8-6-5-8-16-6-26 1-7 3-12 7-18z"
+      />
+      <path className={s.mooseMuzzle} d="M28 56c-3 5-3 16 1 24 3 6 9 8 12 4 2-8 1-18-2-24-2-3-7-6-11-4z" opacity=".55" />
+      <path className={s.mooseMuzzle} d="M92 56c3 5 3 16-1 24-3 6-9 8-12 4-2-8-1-18 2-24 2-3 7-6 11-4z" opacity=".55" />
+      <circle className={s.mooseFur} cx="60" cy="56" r="36" />
+      <ellipse className={s.mooseFur} cx="28" cy="68" rx="10" ry="14" opacity=".9" />
+      <ellipse className={s.mooseFur} cx="92" cy="68" rx="10" ry="14" opacity=".9" />
+      <ellipse className={s.mooseMuzzle} cx="60" cy="74" rx="22" ry="18" />
+      <ellipse className={s.mooseInk} cx="60" cy="66" rx="8" ry="6" />
+      <circle className={s.mooseInk} cx="45" cy="50" r="5.2" />
+      <circle className={s.mooseInk} cx="75" cy="50" r="5.2" />
+      <circle className={s.mooseShine} cx="46.6" cy="48.4" r="1.7" />
+      <circle className={s.mooseShine} cx="76.6" cy="48.4" r="1.7" />
+      <path className={s.mooseMouth} d="M50 82q10 8 20 0" />
+      <rect className={s.mooseCollar} x="30" y="92" width="60" height="10" rx="5" />
       <circle className={s.mooseTag} cx="60" cy="110" r="8" />
     </svg>
   )

@@ -119,7 +119,7 @@ export function rightNowBlurb(step: HuntStep, phase: string | null) {
       if (phase === 'lock') return 'Enter the 4-digit suit code from the playing cards.'
       return 'Find the cards hidden by what doesn’t match the photo, then tap the piano.'
     case 'collar': return 'Find Moose and tap the tag on his collar.'
-    case 'treasure': return 'Two riddles, one shovel. Then bring the code from the bone back here.'
+    case 'treasure': return 'Selfie unlocks the yard map. Pull up the green spout, then bring the bone code back here.'
     default: return ''
   }
 }
