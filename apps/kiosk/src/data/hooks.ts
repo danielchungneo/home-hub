@@ -2121,6 +2121,7 @@ export type GalleryPiece =
     rating: number
     comment: string | null
     imageUrl: string | null
+    storagePaths?: string[]
   }
   | {
     kind: 'game'
@@ -2129,6 +2130,7 @@ export type GalleryPiece =
     seen: boolean
     gameType: GalleryGameType
     turns: GalleryTurn[]
+    storagePaths?: string[]
   }
 
 const GALLERY_BUCKET = 'bathroom-doodles'
@@ -2158,7 +2160,7 @@ async function fetchGalleryPieces({ unseenOnly, limit }: { unseenOnly: boolean; 
     .limit(limit)
   let gameQuery = supabase
     .from('bathroom_games')
-    .select('id, type, completed_at, kiosk_seen_at, bathroom_game_turns(turn_index, display_name, section, text_content, drawing_image_path)')
+    .select('id, type, completed_at, kiosk_seen_at, composite_image_path, bathroom_game_turns(turn_index, display_name, section, text_content, drawing_image_path)')
     .eq('status', 'completed')
     .order('completed_at', { ascending: unseenOnly })
     .limit(limit)
@@ -2185,6 +2187,7 @@ async function fetchGalleryPieces({ unseenOnly, limit }: { unseenOnly: boolean; 
       rating: d.rating,
       comment: d.comment,
       imageUrl: urls.get(d.image_path) ?? null,
+      storagePaths: d.image_path ? [d.image_path] : [],
     })),
     ...(games.data ?? []).map((g) => ({
       kind: 'game' as const,
@@ -2201,6 +2204,10 @@ async function fetchGalleryPieces({ unseenOnly, limit }: { unseenOnly: boolean; 
           text: t.text_content,
           imageUrl: t.drawing_image_path ? urls.get(t.drawing_image_path) ?? null : null,
         })),
+      storagePaths: [
+        g.composite_image_path,
+        ...g.bathroom_game_turns.map((t) => t.drawing_image_path),
+      ].filter((p): p is string => Boolean(p)),
     })),
   ]
   const sorted = pieces.sort((a, b) => a.arrivedAt.localeCompare(b.arrivedAt))
@@ -2258,6 +2265,38 @@ export function useMarkGalleryArtSeen() {
       return () => rollbacks.forEach((undo) => undo())
     },
     onError: (_err, _pieces, rollback) => rollback?.(),
+    onSettled: () => refetch(queryClient, 'galleryUnseen', 'gallery'),
+  })
+}
+
+/** Permanently removes a doodle or finished bathroom game from the Loo-vre and its stored images. */
+export function useDeleteGalleryPiece() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (piece: Pick<GalleryPiece, 'kind' | 'id' | 'storagePaths'>) => {
+      await ensureSession()
+      const table = piece.kind === 'doodle' ? 'bathroom_doodles' : 'bathroom_games'
+      const { error } = await supabase.from(table).delete().eq('id', piece.id)
+      if (error) throw new Error(error.message)
+      const paths = [...new Set((piece.storagePaths ?? []).filter(Boolean))]
+      if (paths.length) {
+        try {
+          await supabase.storage.from(GALLERY_BUCKET).remove(paths)
+        } catch {
+          // Best-effort storage cleanup; the DB row is already deleted.
+        }
+      }
+    },
+    onMutate: async (piece) => {
+      const target = `${piece.kind}:${piece.id}`
+      const keep = (p: GalleryPiece) => `${p.kind}:${p.id}` !== target
+      const rollbacks = await Promise.all([
+        optimistic<GalleryPiece[]>(queryClient, ['galleryUnseen'], (old) => old.filter(keep)),
+        optimistic<GalleryPiece[]>(queryClient, ['gallery'], (old) => old.filter(keep)),
+      ])
+      return () => rollbacks.forEach((undo) => undo())
+    },
+    onError: (_err, _piece, rollback) => rollback?.(),
     onSettled: () => refetch(queryClient, 'galleryUnseen', 'gallery'),
   })
 }

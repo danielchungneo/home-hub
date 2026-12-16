@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react'
+import { useNav } from '../../app/nav'
 import { AppShell, PageHeader } from '../../components/AppShell'
 import { Button } from '../../components/Button'
 import { QrCode } from '../../components/QrCode'
 import { Segmented } from '../../components/primitives'
-import { useGalleryWall, useHousehold, useMarkGalleryArtSeen, type GalleryPiece } from '../../data/hooks'
+import {
+  useDeleteGalleryPiece,
+  useGalleryWall,
+  useHousehold,
+  useHouseholdSettings,
+  useMarkGalleryArtSeen,
+  type GalleryPiece,
+} from '../../data/hooks'
 import { bathroomArtUrl } from '../../lib/bathroomArt'
 import { Frame, hungAt, LoovreStage, loovre, pieceArtists, pieceKey, pieceTitle } from './parts'
 import s from './Gallery.module.css'
@@ -21,25 +29,60 @@ function plaqueMeta(piece: GalleryPiece) {
 
 /** Bathroom art: the whole Loo-vre collection hung along one wall. Tap a piece to see it up close. */
 export default function Gallery() {
+  const { go, requirePin } = useNav()
   const wall = useGalleryWall()
   const household = useHousehold()
+  const { data: settings } = useHouseholdSettings()
   const markSeen = useMarkGalleryArtSeen()
+  const remove = useDeleteGalleryPiece()
   const [filter, setFilter] = useState<Filter>('all')
   const [openKey, setOpenKey] = useState<string | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const all = wall.data ?? []
   const doodleCount = all.filter((p) => p.kind === 'doodle').length
   const pieces = useMemo(
-    () => all.filter((p) => filter === 'all' || (filter === 'doodles') === (p.kind === 'doodle')),
-    [all, filter],
+    () => (wall.data ?? []).filter((p) => filter === 'all' || (filter === 'doodles') === (p.kind === 'doodle')),
+    [wall.data, filter],
   )
   const openIndex = openKey ? pieces.findIndex((p) => pieceKey(p) === openKey) : -1
   const open = openIndex >= 0 ? pieces[openIndex]! : null
+  const pinProtectsDelete = !!settings?.pinProtectDeletes
 
   // Looking at a piece up close counts as seeing it, so it stops announcing itself.
   const show = (piece: GalleryPiece) => {
+    setConfirmDelete(false)
+    remove.reset()
     setOpenKey(pieceKey(piece))
     if (!piece.seen) markSeen.mutate([piece])
+  }
+
+  const closeStage = () => {
+    setConfirmDelete(false)
+    remove.reset()
+    setOpenKey(null)
+  }
+
+  const askDelete = (piece: GalleryPiece) => {
+    remove.reset()
+    if (pinProtectsDelete) {
+      requirePin({
+        title: `To delete ${pieceTitle(piece)}`,
+        detail: 'This permanently removes it from the Loo-vre.',
+        onSuccess: () => setConfirmDelete(true),
+      })
+      return
+    }
+    setConfirmDelete(true)
+  }
+
+  const runDelete = (piece: GalleryPiece) => {
+    remove.mutate(piece, {
+      onSuccess: () => {
+        setConfirmDelete(false)
+        setOpenKey(null)
+      },
+    })
   }
 
   const token = household.data?.bathroom_art_token
@@ -50,18 +93,25 @@ export default function Gallery() {
       <PageHeader
         eyebrow={wall.data ? `The Loo-vre · ${collection}` : 'The Loo-vre'}
         title="Bathroom art"
-        actions={all.length > 0 && (
-          <Segmented<Filter>
-            label="Show"
-            value={filter}
-            onChange={(f) => { setFilter(f); setOpenKey(null) }}
-            options={[
-              { value: 'all', label: 'Everything', sub: String(all.length) },
-              { value: 'doodles', label: 'Doodles', sub: String(doodleCount) },
-              { value: 'games', label: 'Games', sub: String(all.length - doodleCount) },
-            ]}
-          />
-        )}
+        actions={
+          <>
+            {all.length > 0 && (
+              <Segmented<Filter>
+                label="Show"
+                value={filter}
+                onChange={(f) => { setFilter(f); closeStage() }}
+                options={[
+                  { value: 'all', label: 'Everything', sub: String(all.length) },
+                  { value: 'doodles', label: 'Doodles', sub: String(doodleCount) },
+                  { value: 'games', label: 'Games', sub: String(all.length - doodleCount) },
+                ]}
+              />
+            )}
+            <Button variant="outline" size="lg" pill icon="arrow-left" onClick={() => go('more')}>
+              Back to More
+            </Button>
+          </>
+        }
       />
 
       <section className={`${s.wall} ${loovre.wallFocus}`} aria-label="Gallery wall">
@@ -123,25 +173,63 @@ export default function Gallery() {
           piece={open}
           actions={
             <>
-              <Button size="xl" className={loovre.gilt} icon="chevron-left" onClick={() => setOpenKey(null)}>
+              <Button size="xl" className={loovre.gilt} icon="chevron-left" disabled={remove.isPending} onClick={closeStage}>
                 Back to the wall
               </Button>
               <div className={loovre.row}>
                 <Button
                   size="lg" variant="ghost" className={loovre.quiet} icon="arrow-left"
-                  disabled={openIndex === 0}
+                  disabled={openIndex === 0 || remove.isPending}
                   onClick={() => show(pieces[openIndex - 1]!)}
                 >
                   Newer
                 </Button>
                 <Button
                   size="lg" variant="ghost" className={loovre.quiet} iconRight="arrow-right"
-                  disabled={openIndex === pieces.length - 1}
+                  disabled={openIndex === pieces.length - 1 || remove.isPending}
                   onClick={() => show(pieces[openIndex + 1]!)}
                 >
                   Older
                 </Button>
               </div>
+              {confirmDelete ? (
+                <div className={loovre.confirmBox} role="region" aria-label="Confirm deletion">
+                  <p className={loovre.confirmText}>Delete this piece from the Loo-vre forever?</p>
+                  {remove.isError && (
+                    <p className={loovre.confirmError} role="alert">
+                      Couldn’t delete it: {remove.error.message}
+                    </p>
+                  )}
+                  <div className={loovre.row}>
+                    <Button
+                      size="lg" variant="ghost" className={loovre.quiet}
+                      disabled={remove.isPending}
+                      onClick={() => { setConfirmDelete(false); remove.reset() }}
+                    >
+                      Keep
+                    </Button>
+                    <Button
+                      size="lg" variant="alert" icon="trash" className={loovre.confirmBtn}
+                      disabled={remove.isPending}
+                      onClick={() => runDelete(open)}
+                    >
+                      {remove.isPending ? 'Deleting…' : 'Delete forever'}
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Button
+                  size="lg"
+                  variant="ghost"
+                  icon="trash"
+                  iconRight={pinProtectsDelete ? 'lock' : undefined}
+                  className={loovre.danger}
+                  disabled={remove.isPending}
+                  onClick={() => askDelete(open)}
+                >
+                  Delete piece
+                </Button>
+              )}
             </>
           }
         />

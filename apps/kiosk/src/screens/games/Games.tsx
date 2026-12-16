@@ -57,10 +57,16 @@ export default function Games() {
     if (mineId !== undefined) setBoard({ huntId: session?.hunt_id ?? null, mineId })
   }
 
+  const backToMore = (
+    <Button variant="outline" size="lg" pill icon="arrow-left" onClick={() => nav.go('more')}>
+      Back to More
+    </Button>
+  )
+
   if (sessionQ.isError && !raw) {
     return (
       <AppShell>
-        <PageHeader eyebrow="Games" title="House hunts" />
+        <PageHeader eyebrow="Games" title="House hunts" actions={backToMore} />
         <div className={s.center} role="alert">
           <Moose className={s.mooseLg} />
           <h2 className={s.heroTitle}>Couldn’t load the hunt</h2>
@@ -87,7 +93,7 @@ export default function Games() {
       const err = steps.error ?? players.error
       return (
         <AppShell>
-          <PageHeader eyebrow="Games" title="House hunts" />
+          <PageHeader eyebrow="Games" title="House hunts" actions={backToMore} />
           <div className={s.center} role="alert">
             <Moose className={s.mooseLg} />
             <h2 className={s.heroTitle}>Couldn’t load the hunt</h2>
@@ -100,7 +106,7 @@ export default function Games() {
     }
     return (
       <AppShell>
-        <PageHeader eyebrow="Games" title="House hunts" />
+        <PageHeader eyebrow="Games" title="House hunts" actions={backToMore} />
         <div className={s.skelGrid} role="status">
           <div className={s.skeleton} />
           <div className={s.skeleton} />

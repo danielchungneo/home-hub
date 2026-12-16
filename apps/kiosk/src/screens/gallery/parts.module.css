@@ -265,6 +265,30 @@
   flex: 1;
   color: var(--loovre-ink);
 }
+.actions .danger {
+  width: 100%;
+  color: var(--color-peach);
+}
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--loovre-plaque);
+  border: 1px solid var(--color-alert);
+  border-radius: var(--radius-paper);
+}
+.confirmText {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--loovre-ink);
+}
+.confirmError {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+  color: var(--color-peach);
+}
+.confirmBtn { flex: 1; }
 
 /* Local keyframes: CSS Modules scope these names. */
 @keyframes hangIn {

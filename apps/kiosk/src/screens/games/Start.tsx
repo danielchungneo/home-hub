@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNav } from '../../app/nav'
 import { AppShell, PageHeader } from '../../components/AppShell'
 import { Button } from '../../components/Button'
 import { useHuntRecords, useHunts, useLeaderboard } from '../../data/hunt'
@@ -15,6 +16,7 @@ export function HuntStart({
   openError: string | null
   onLeaderboard: (huntId: string | null) => void
 }) {
+  const { go } = useNav()
   const hunts = useHunts()
   const records = useHuntRecords()
   const list = hunts.data ?? []
@@ -26,11 +28,18 @@ export function HuntStart({
     <PageHeader
       eyebrow="Games"
       title="House hunts"
-      actions={list.length > 0 && (
-        <Button variant="outline" size="lg" pill icon="trophy" onClick={() => onLeaderboard(hunt?.id ?? null)}>
-          Leaderboards
-        </Button>
-      )}
+      actions={
+        <>
+          {list.length > 0 && (
+            <Button variant="outline" size="lg" pill icon="trophy" onClick={() => onLeaderboard(hunt?.id ?? null)}>
+              Leaderboards
+            </Button>
+          )}
+          <Button variant="outline" size="lg" pill icon="arrow-left" onClick={() => go('more')}>
+            Back to More
+          </Button>
+        </>
+      }
     />
   )
 
