@@ -18,7 +18,7 @@ Change live copy in Supabase (`hunt_steps`, `hunt_tags`, `hunt_secrets`) or via 
 | Software (DB, kiosk, phone, API) | Done | |
 | NFC tags programmed & placed | TODO | |
 | Scan stickers on tags | TODO | Reusable circular stickers (not Moose-themed) |
-| Real room photo (step 4 jigsaw) | Done | `music-room.png` (Moose in the music room) |
+| Room photos (jigsaw + lock) | Done | `piano-circled.png` (step 4 jigsaw & 5a find) + `music-room.png` (step 5b lock differences) |
 | Room differences + playing cards | TODO | Place 9♠ 2♦ 5♣ 4♥ on the four odd objects |
 | Piano suit lock | Done | Code `9254` (♠♦♣♥) after piano NFC |
 | Final yard map / spout copy | Done | Green drainage spout under the X; bone underneath |
@@ -232,7 +232,7 @@ TODO: (layout is fixed in DB config; only touch if redesigning the puzzle)
 | Title | Put the torn photo back together |
 | Kind | Jigsaw → room hunt |
 | Phases | `jig` (then advances to step 5) |
-| Photo | `/hunt/stand-in/music-room.png` |
+| Photo | `/hunt/stand-in/piano-circled.png` |
 
 **Clue (seeded, Moose says):**  
 You found the photo for my next clue, but it got torn up in the trash. We need to put it back together!
@@ -248,7 +248,7 @@ TODO:
 
 **Hints (seeded):**
 1. Corners first: look for the green wall and the ceiling fan.
-2. Match big shapes: the desk, the piano, the blue tower.
+2. Match big shapes: the desk, the piano, the white cat tower.
 3. Still stuck? Look for Moose in the sweater — that piece is near the middle.
 
 **Your hints:**
@@ -257,9 +257,9 @@ TODO:
 3. `TODO`
 
 **Kiosk beat (seeded):**  
-Fine, you rebuilt the scene. Now look closer — and look at the real room. That’s where I bounced next.
+Nice! You put the photo back together — looks like the piano is circled.
 
-**What players do:** Rebuild the photo on any phone → hunt advances to step 5 (photo stays on screen as a reference).
+**What players do:** Rebuild the photo on any phone → hunt advances to step 5 (circled-piano photo stays on screen to show where to go).
 
 ---
 
@@ -295,41 +295,41 @@ TODO: exact hide spots on/near each object
 
 ```
 
-### 5a — Find (compare photo to room)
+### 5a — Find (find the room & piano)
 
 **Clue (seeded, Moose says):**  
-Hey I know that room, some things seem off about that picture... Po must have been messing with it. Let's find this room and do some investigating.
+Hey I know this room, let's go find it! Looks like the next clue has something to do with a piano.
 
 **Your clue:**
 
 ```
-Hey I know that room, some things seem off about that picture... Po must have been messing with it. Let's find this room and do some investigating.
+Hey I know this room, let's go find it! Looks like the next clue has something to do with a piano.
 ```
 
 **Hints (seeded):**
-1. Compare the photo to the real room — four things don’t match.
-2. Check the elephant picture, the red drawer, the black piano, and the blue cat tower.
-3. Each odd thing hides a playing card. When you have all four digits, tap the tag on the piano.
+1. Look for the room with the dark green wall, the desks, and the white piano.
+2. Check around the piano circled in the photo for a clue sticker.
+3. Go to the room with the piano and tap the clue sticker on the piano.
 
 **Your hints:**
 1. `TODO`
 2. `TODO`
 3. `TODO`
 
-**What players do:** Use the rebuilt photo on the phone → find the four cards in the real room → tap piano NFC (or letters `FAYK`).
+**What players do:** Use the rebuilt circled-piano photo on the phone → find the room → tap piano NFC (or letters `FAYK`).
 
 ### 5b — Suit lock
 
-Phone shows Moose’s note, the rebuilt room photo (tap to enlarge), then four digit boxes with suit icons: **♠ ♦ ♣ ♥** → enter **9 2 5 4**.
+Phone shows Moose’s note, the altered room photo (`/hunt/stand-in/music-room.png`, tap to enlarge), then four digit boxes with suit icons: **♠ ♦ ♣ ♥** → enter **9 2 5 4**.
 
-Cards are hidden in the real room at each spot that differs from the photo.
+Cards are hidden in the real room at each spot that differs from the altered photo.
 
 **Lock clue (seeded):**  
-Looks like there’s a code needed to unlock another clue. I bet there are more secrets in this room to find.
+Someone put a lock on this clue. Must have been Po playing games with us again. Looks like he left a photo that doesn't seem right. Maybe the photo will help us solve the combination to unlock the piano.
 
 **Lock hints (seeded):**
-1. The icons under the boxes are the suit order, left to right.
-2. One digit per suit: the number on the card you found for that suit.
+1. Compare the photo to the real room — four things don’t match, and each one hides a playing card.
+2. Check the elephant picture, the red drawer, the black piano, and the blue cat tower. Match each card’s number to its suit above the box.
 3. Left to right: spades 9, diamonds 2, clubs 5, hearts 4.
 
 **Your lock hints / suit order:**
@@ -345,13 +345,13 @@ TODO:
 **Your word (A–G letters only):** `________________`
 
 **Moose lead (seeded):**  
-Looks like the key to this puzzle is found through music. Turn that piano on and solve the riddle!
+Looks like the key to this puzzle is found through music. Turn the piano on and figure out the 5-letter word from the riddle below. When you're ready to play the notes on the piano, tap "Start listening" below — hold your phone near the piano and play one note at a time!
 
 **Play riddle (seeded):**  
 I'm the officer on duty and I never leave my post.  
 I guard the house from mailmen, squirrels, and the occasional ghost.  
-Every cop must flash one to prove they're on the case.  
-Play the notes to spell it, then find my hiding place.
+Every cop pins a shiny one on their chest to prove they're on the case.  
+Its five letters are all musical notes. Play them, then find my hiding place.
 
 Helper card: use the notes of the piano to solve the riddle; Start listening below.
 
@@ -392,7 +392,7 @@ Bravo. That word is my favorite thing to hear before fetch. It is not related to
 | Tag | Moose’s collar · `QDQX` |
 
 **Clue (seeded, Moose says):**  
-Badge... badge... where did I put that clue?  
+Badge... badge... is that supposed to mean something to me? Where did I put that clue?  
 I've checked the couch, my bed, and twice behind the trash can.  
 I've sniffed every corner of this house and come up empty.  
 It must be close, because I can almost smell it.  
@@ -401,7 +401,7 @@ Come help me look. Maybe seeing you will jog my memory.
 **Your clue:**
 
 ```
-Badge... badge... where did I put that clue?
+Badge... badge... is that supposed to mean something to me? Where did I put that clue?
 I've checked the couch, my bed, and twice behind the trash can.
 I've sniffed every corner of this house and come up empty.
 It must be close, because I can almost smell it.

@@ -40,11 +40,15 @@ const STEPS: HuntStep[] = [
   step(3, 'slide', 'Trash dig', 'Sliding block puzzle', 'Dig through the trash', 'Gross. Effective. That torn photo is from where I was playing. Put it back together.', {
     hints: ['Clear a path down the center to the trashcan.', 'Move the outlined scrap next.', 'Follow the outline and arrow.'],
   }),
-  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the torn photo back together', 'Fine, you rebuilt the scene. Now look closer — and look at the real room. That’s where I bounced next.', {
+  step(4, 'jigsaw', 'Photo', 'Jigsaw → room hunt', 'Put the torn photo back together', 'Nice! You put the photo back together — looks like the piano is circled.', {
     hints: ['Start with the corners.', 'Edges next.', 'Match the colors.'],
   }),
   step(5, 'piano', 'Piano', 'Piano lock + mic', 'Spell it on the piano', 'Bravo. That word is my favorite thing to hear before fetch.', {
-    diff_hints: ['Suit icons are left to right.', 'One digit per suit from the cards.', '♠9 ♦2 ♣5 ♥4'],
+    diff_hints: [
+      'Compare the photo to the real room — four things don’t match, and each one hides a playing card.',
+      'Check the elephant picture, the red drawer, the black piano, and the blue cat tower. Match each card’s number to its suit above the box.',
+      'Left to right: spades 9, diamonds 2, clubs 5, hearts 4.',
+    ],
     config: { piano: { word: 'BADGE', kind: 'Piano + mic', suits: ['spades', 'diamonds', 'clubs', 'hearts'] } },
   }),
   step(6, 'collar', 'Moose', 'Moving tag', 'Ask Moose', 'You found me. Fine. I buried my bone outside, and now I only speak in riddles.'),
